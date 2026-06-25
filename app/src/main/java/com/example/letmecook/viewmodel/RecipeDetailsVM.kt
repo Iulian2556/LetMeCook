@@ -90,6 +90,15 @@ class RecipeDetailsVM(
         initialValue = null
     )
 
+    private val _servings = savedStateHandle.getStateFlow<Int?>("servings", null)
+    val servings: StateFlow<Int> = combine(recipe, _servings) { rec, manualServings ->
+        manualServings ?: rec?.servings ?: 1
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1)
+
+    fun updateServings(newServings: Int) {
+        savedStateHandle["servings"] = newServings
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val isLiked: StateFlow<Boolean> =
         authRepository.authState.flatMapLatest { authState ->
@@ -180,16 +189,17 @@ class RecipeDetailsVM(
 
     fun onShareClicked() {
         val currentRecipe = recipe.value ?: return
+        val currentServings = servings.value
 
         viewModelScope.launch {
-            _shareRecipeEvents.emit(currentRecipe.toShareText())
+            _shareRecipeEvents.emit(currentRecipe.toShareText(currentServings))
         }
     }
 
-    private fun Recipe.toShareText(): String {
+    private fun Recipe.toShareText(displayServings: Int): String {
         val ingredientsText = ingredients
             .joinToString(separator = "\n") { ingredient ->
-                val quantity = ingredient.quantityPerPersonUnit * servings
+                val quantity = ingredient.quantityPerPersonUnit * displayServings
 
                 if (ingredient.unit.isNotBlank()) {
                     "- ${ingredient.name}: $quantity ${ingredient.unit}"
@@ -222,7 +232,7 @@ class RecipeDetailsVM(
 
             appendLine()
             appendLine("Time: $prepMinTime min")
-            appendLine("Servings: $servings")
+            appendLine("Servings: $displayServings")
             appendLine("Difficulty: $difficultyText")
 
             if (description.isNotBlank()) {

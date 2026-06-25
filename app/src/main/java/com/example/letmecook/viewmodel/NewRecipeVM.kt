@@ -453,7 +453,6 @@ class NewRecipeVM(
                         } ?: RecipeAuthor(),
                         originalAuthor = originalRecipe.author,
                         lastTips = emptyList(),
-                        lastReviews = emptyList(),
                         numStars = 0.0,
                         numReviews = 0
                     )

@@ -22,5 +22,5 @@ interface RecipeRepository {
     suspend fun updateEmbeddedUserInfo(userId: String, nickname: String, firstName: String, lastName: String, profilePicUrl: String): Result<Unit>
 
     suspend fun updateRecipeTips(recipeId: String, tips: List<Tip>): Result<Unit>
-    suspend fun updateRecipeReviews(recipeId: String, reviews: List<Review>, numStars: Double, numReviews: Int): Result<Unit>
+    suspend fun updateRecipeReviews(recipeId: String, numStars: Double, numReviews: Int): Result<Unit>
 }

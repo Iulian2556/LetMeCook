@@ -1,6 +1,7 @@
 package com.example.letmecook.ui.screens
 
 import android.content.res.Configuration
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
@@ -49,6 +51,7 @@ import com.example.letmecook.data.ActiveFilter
 import com.example.letmecook.data.SortOrder
 import com.example.letmecook.data.recipe.Recipe
 import com.example.letmecook.ui.components.common.EmptyMessage
+import com.example.letmecook.ui.components.editComponents.SelectableChip
 import com.example.letmecook.ui.components.filterComponents.CustomizableSearchBar
 import com.example.letmecook.ui.components.filterComponents.FilterChipGroup
 import com.example.letmecook.ui.components.filterComponents.OptionPicker
@@ -69,6 +72,7 @@ fun RecipeListScreen(
 
     val activeFilters by viewModel.activeFilters.collectAsStateWithLifecycle()
     val sortOrder by viewModel.sortOrder.collectAsStateWithLifecycle()
+    val availableOptions by viewModel.availableOptions.collectAsStateWithLifecycle()
 
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -110,7 +114,7 @@ fun RecipeListScreen(
 
             // Track expanded state of search bar
             var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
-            val activeFilters = remember(activeFilters) { activeFilters.toActiveFiltersList() }
+            val activeFiltersList = remember(activeFilters) { activeFilters.toActiveFiltersList() }
 
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -170,7 +174,10 @@ fun RecipeListScreen(
                     )
 
                     if (!isSearchExpanded) {
-                        IconButton(onClick = { showFilterScreen = true }) {
+                        IconButton(onClick = {
+                            viewModel.syncDrafts()
+                            showFilterScreen = true
+                        }) {
                             Icon(
                                 imageVector = Icons.Default.Tune,
                                 contentDescription = "Filters",
@@ -180,13 +187,79 @@ fun RecipeListScreen(
                     }
                 }
 
-                if (activeFilters.isNotEmpty()) {
+                if (!isSearchExpanded && query.isEmpty()) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(5.dp),
+                        horizontalAlignment = Alignment.Start
+                    ) {
+                        Text(
+                            text = "Suggested filters",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            val isEasySelected =
+                                activeFilters.difficulties.contains(Recipe.DifficultyLevel.EASY)
+                            SelectableChip(
+                                label = {
+                                    Text(
+                                        "Easy",
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                },
+                                isSelected = isEasySelected,
+                                onClick = { viewModel.onFilterChange(ActiveFilter.Difficulty(Recipe.DifficultyLevel.EASY)) }
+                            )
+
+                            val isCheapSelected =
+                                activeFilters.costRanges.contains(Recipe.CostLevel.CHEAP)
+                            SelectableChip(
+                                label = {
+                                    Text(
+                                        "Cheap",
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                },
+                                isSelected = isCheapSelected,
+                                onClick = { viewModel.onFilterChange(ActiveFilter.Cost(Recipe.CostLevel.CHEAP)) }
+                            )
+
+                            availableOptions?.types?.take(10)?.forEach { type ->
+                                val isTypeSelected = activeFilters.types.contains(type)
+                                SelectableChip(
+                                    label = {
+                                        Text(
+                                            type.name,
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    },
+                                    isSelected = isTypeSelected,
+                                    onClick = {
+                                        viewModel.onFilterChange(
+                                            ActiveFilter.TypeFilter(
+                                                type
+                                            )
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (activeFiltersList.isNotEmpty()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         FilterChipGroup(
-                            items = activeFilters,
+                            items = activeFiltersList,
                             onRemove = { filter ->
                                 when (filter) {
                                     is ActiveFilter.Time -> viewModel.onFilterChange(
@@ -272,7 +345,7 @@ fun RecipeListScreen(
 
                                     is ActiveFilter.ToggleAllergies -> {
                                         Text(
-                                            filter.allergy.name,
+                                            text = "No ${filter.allergy.name}",
                                             style = MaterialTheme.typography.labelMedium
                                         )
                                     }

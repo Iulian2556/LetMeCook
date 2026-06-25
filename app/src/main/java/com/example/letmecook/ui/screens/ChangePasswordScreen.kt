@@ -58,9 +58,9 @@ fun ChangePasswordScreen(
     val loadingType by vm.loadingType.collectAsStateWithLifecycle()
     val isChanging = loadingType == LoadingType.CHANGE_PASSWORD
 
-    var oldPassword by remember { mutableStateOf("") }
-    var newPassword by remember { mutableStateOf("") }
-    var repeatNewPassword by remember { mutableStateOf("") }
+    val oldPassword by vm.oldPassword.collectAsStateWithLifecycle()
+    val newPassword by vm.newPassword.collectAsStateWithLifecycle()
+    val repeatNewPassword by vm.repeatNewPassword.collectAsStateWithLifecycle()
     var oldPasswordVisible by remember { mutableStateOf(false) }
     var newPasswordVisible by remember { mutableStateOf(false) }
     var repeatNewPasswordVisible by remember { mutableStateOf(false) }
@@ -94,7 +94,7 @@ fun ChangePasswordScreen(
         LabeledTextField(
             label = "Old Password",
             text = oldPassword,
-            onTextChange = { oldPassword = it },
+            onTextChange = vm::setOldPassword,
             placeholderText = "Insert your old password...",
             visualTransformation = if (oldPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
@@ -112,7 +112,7 @@ fun ChangePasswordScreen(
         LabeledTextField(
             label = "New Password",
             text = newPassword,
-            onTextChange = { newPassword = it },
+            onTextChange = vm::setNewPassword,
             placeholderText = "Insert your new password...",
             visualTransformation = if (newPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
@@ -130,7 +130,7 @@ fun ChangePasswordScreen(
         LabeledTextField(
             label = "Repeat New Password",
             text = repeatNewPassword,
-            onTextChange = { repeatNewPassword = it },
+            onTextChange = vm::setRepeatNewPassword,
             placeholderText = "Repeat your new password...",
             errorMessage = if (showPasswordError) "Passwords do not match" else null,
             visualTransformation = if (repeatNewPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),

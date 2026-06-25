@@ -36,7 +36,8 @@ fun SearchableAddGroup(
     onItemToggle: (Ingredient) -> Unit,
     modifier: Modifier = Modifier,
     placeholderText: String? = null,
-    maxItemsRow: Int = 3
+    maxItemsRow: Int = 3,
+    itemLabel: (Ingredient) -> String = { it.name }
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selectedIds = remember(selectedItems) { selectedItems.map { it.id }.toSet() }
@@ -120,7 +121,7 @@ fun SearchableAddGroup(
                     SelectableChip(
                         label = {
                             Text(
-                                text = item.name,
+                                text = itemLabel(item),
                                 style = MaterialTheme.typography.labelMedium,
                             )
                         },

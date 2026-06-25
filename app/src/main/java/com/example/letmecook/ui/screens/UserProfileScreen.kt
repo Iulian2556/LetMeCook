@@ -17,6 +17,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FoodBank
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -435,24 +437,27 @@ fun GuestUserProfileScreen(
     modifier: Modifier = Modifier,
     onLoginClick: () -> Unit,
 ) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val isLandscape = maxWidth > maxHeight
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             StickerMessage(
                 stickerImage = "https://firebasestorage.googleapis.com/v0/b/g01-letmecook.firebasestorage.app/o/stickers%2FfoodSticker.png?alt=media&token=8a2741df-258d-4564-b8ad-75239e6f6838",
                 text = "Seems like you are not logged in. Join us and manage your profile!",
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                imageSize = if (isLandscape) 230.dp else 270.dp
             )
+            Spacer(modifier = Modifier.height(16.dp))
             CustomButton(
                 text = "Login",
                 onClick = onLoginClick,
-                modifier = Modifier.fillMaxWidth(),
-                widthFraction = 1f
+                widthFraction = 0.5f
             )
         }
     }

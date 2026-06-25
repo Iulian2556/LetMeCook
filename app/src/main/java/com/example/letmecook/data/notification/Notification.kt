@@ -19,6 +19,7 @@ data class Notification(
                 2 -> "${author?.firstName} ${author?.lastName} left a tip on your recipe"
                 3 -> "${author?.firstName} ${author?.lastName} added your recipe to their favorites"
                 4 -> "${author?.firstName} ${author?.lastName} posted a new recipe that you could like"
+                5 -> "${author?.firstName} ${author?.lastName} replied to your review"
                 else -> ""
             }
         }

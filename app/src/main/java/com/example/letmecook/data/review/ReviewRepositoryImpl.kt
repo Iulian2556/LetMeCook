@@ -8,8 +8,6 @@ import com.google.firebase.firestore.snapshots
 import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 
@@ -34,17 +32,36 @@ class ReviewRepositoryImpl(
 
     override suspend fun addReview(review: Review): Result<Unit> {
         return try {
-            val document = if (review.id.isEmpty()) {
-                reviewCollection.document()
-            } else {
-                reviewCollection.document(review.id)
-            }
-            val reviewWithId = review.copy(id = document.id)
-            document.set(reviewWithId).await()
+            reviewCollection.document(review.id).set(review).await()
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(CustomException("Something went wrong adding the review, please try again"))
         }
+    }
+
+    override suspend fun addReply(parentReviewId: String, reply: Reply): Result<Unit> {
+        return try {
+            reviewCollection.document(parentReviewId)
+                .collection("replies")
+                .document(reply.id)
+                .set(reply)
+                .await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(CustomException("Failed to add reply", e))
+        }
+    }
+
+    override fun getRepliesByReviewId(reviewId: String): Flow<Result<List<Reply>>> {
+        return reviewCollection.document(reviewId)
+            .collection("replies")
+            .snapshots()
+            .map { snapshot ->
+                Result.success(snapshot.toObjects(Reply::class.java))
+            }
+            .catch { e ->
+                emit(Result.failure(CustomException("Failed to load replies")))
+            }
     }
 
     override fun getReviewsByUserId(userId: String): Flow<Result<List<Review>>> {

@@ -56,7 +56,7 @@ class AuthRepositoryImpl(
                 firstName = names.getOrNull(0) ?: "",
                 lastName = names.drop(1).joinToString(" "),
                 profilePicUrl = firebaseUser.photoUrl?.toString() ?: "",
-                nickname = firebaseUser.displayName?.replace(" ", "_")?.lowercase() ?: ""
+                nickname = firebaseUser.displayName?.replace(" ", "")?.lowercase() ?: ""
             )
         }
 

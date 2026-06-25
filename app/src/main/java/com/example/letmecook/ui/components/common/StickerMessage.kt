@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.letmecook.ui.theme.Typography
@@ -20,7 +21,8 @@ import com.example.letmecook.ui.theme.Typography
 fun StickerMessage(
     stickerImage: String,
     text: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    imageSize: Dp = 270.dp
 ) {
     Column(
         modifier = modifier
@@ -30,8 +32,7 @@ fun StickerMessage(
     ) {
         AsyncImage(
             modifier = Modifier
-                .size(270.dp)
-                .padding(10.dp),
+                .size(imageSize),
             model = stickerImage,
             contentDescription = "Recipe Image",
         )

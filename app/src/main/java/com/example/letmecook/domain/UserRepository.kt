@@ -11,4 +11,8 @@ interface UserRepository {
     suspend fun updateUser(user: User): Result<Unit>
 
     suspend fun setUserPic(userId: String, photoUrl: String): Result<String>
+
+    suspend fun isNicknameAvailable(nickname: String): Result<Boolean>
+
+    suspend fun setNickname(userId: String, oldNickname: String?, newNickname: String): Result<Unit>
 }

@@ -29,7 +29,6 @@ data class Recipe(
     val ingredients: List<Ingredient> = emptyList(),
     val steps: List<String> = emptyList(),
     val lastTips: List<Tip> = emptyList(),
-    val lastReviews: List<Review> = emptyList(),
     val numStars: Double = 0.0,
     val numReviews: Int = 0
 ) {

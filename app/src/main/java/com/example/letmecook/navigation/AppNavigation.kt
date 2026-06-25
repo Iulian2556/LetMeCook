@@ -1,9 +1,7 @@
 package com.example.letmecook.navigation
 
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
-import androidx.camera.view.PreviewView
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -61,6 +59,7 @@ import com.example.letmecook.data.auth.AuthState
 import com.example.letmecook.domain.AuthRepository
 import com.example.letmecook.ui.components.common.AppBottomBar
 import com.example.letmecook.ui.components.common.AppTopBar
+import com.example.letmecook.ui.components.common.CustomDialog
 import com.example.letmecook.ui.components.common.CustomSnackbarHost
 import com.example.letmecook.ui.components.common.ProfileDrawerContent
 import com.example.letmecook.ui.components.notificationComponents.InAppNotificationPopup
@@ -69,6 +68,7 @@ import com.example.letmecook.ui.screens.HomePageScreen
 import com.example.letmecook.ui.screens.NewRecipeProposalScreen
 import com.example.letmecook.ui.screens.NotificationsScreen
 import com.example.letmecook.ui.screens.RecipeListScreen
+import com.example.letmecook.utilities.MediaManager
 import com.example.letmecook.viewmodel.HomePageVM
 import com.example.letmecook.viewmodel.NewRecipeVM
 import com.example.letmecook.viewmodel.NotificationsVM
@@ -119,10 +119,7 @@ enum class AppDestination(
 @Composable
 fun AppNavigation(
     navController: NavHostController,
-    onOpenGallery: ((Uri) -> Unit) -> Unit,
-    onStartCamera: (PreviewView) -> Unit,
-    onFlipCamera: (PreviewView) -> Unit,
-    onTakePhoto: ((Uri) -> Unit) -> Unit,
+    mediaManager: MediaManager,
     authRepository: AuthRepository,
 ) {
     val authState by authRepository.authState.collectAsStateWithLifecycle()
@@ -141,7 +138,6 @@ fun AppNavigation(
     val unreadCount by notificationsVM.unreadCount.collectAsStateWithLifecycle()
     val newNotificationPopup by notificationsVM.newNotificationPopup.collectAsStateWithLifecycle()
 
-    val userId = authState.userId
     val navActions = remember(navController) { AppNavigationActions(navController) }
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -150,6 +146,10 @@ fun AppNavigation(
 
     var selectedTab by rememberSaveable {
         mutableStateOf(AppDestination.HOME)
+    }
+
+    var showLogoutDialog by rememberSaveable {
+        mutableStateOf(false)
     }
 
     val onShowSnackbar: (String, String) -> Unit = { message, action ->
@@ -171,17 +171,6 @@ fun AppNavigation(
         }
     }
 
-    val selectedDestination = destinations.find { dest ->
-        currentDestination?.hierarchy?.any {
-            when (dest) {
-                AppDestination.HOME -> it.hasRoute<HomeGraph>()
-                AppDestination.RECIPES -> it.hasRoute<RecipesGraph>()
-                AppDestination.NOTIFICATIONS -> it.hasRoute<NotificationsGraph>()
-                AppDestination.PROFILE -> it.hasRoute<ProfileTabGraph>()
-            }
-        } == true
-    }
-
     val showMenuIcon = remember(currentBackStackEntry, !authRepository.isLoggedIn) {
         if (!authRepository.isLoggedIn) return@remember false
         val isOnMainProfile = currentDestination?.hasRoute<ProfileRoute>() == true
@@ -195,6 +184,10 @@ fun AppNavigation(
                 false
             }
         } else false
+    }
+
+    val showTopBar = remember(currentBackStackEntry) {
+        currentDestination?.hasRoute<CameraRoute>() == false
     }
 
     val showBottomBar = remember(currentBackStackEntry) {
@@ -294,7 +287,7 @@ fun AppNavigation(
                         },
                         onLogout = {
                             scope.launch { drawerState.close() }
-                            scope.launch { authRepository.logOut() }
+                            showLogoutDialog = true
                         }
                     )
                 }
@@ -306,18 +299,20 @@ fun AppNavigation(
                         modifier = Modifier.fillMaxSize(),
                         containerColor = MaterialTheme.colorScheme.background,
                         topBar = {
-                            AppTopBar(
-                                showMenuIcon = showMenuIcon,
-                                onMenuClick = { scope.launch { drawerState.open() } },
-                                showEdit = showEditIcon,
-                                onEditClick = {
-                                    currentRecipeId?.let { navActions.goEditRecipe(it) }
-                                },
-                                showBackIcon = showBackIcon,
-                                onBackClick = {
-                                    backDispatcher?.onBackPressed()
-                                }
-                            )
+                            if (showTopBar) {
+                                AppTopBar(
+                                    showMenuIcon = showMenuIcon,
+                                    onMenuClick = { scope.launch { drawerState.open() } },
+                                    showEdit = showEditIcon,
+                                    onEditClick = {
+                                        currentRecipeId?.let { navActions.goEditRecipe(it) }
+                                    },
+                                    showBackIcon = showBackIcon,
+                                    onBackClick = {
+                                        backDispatcher?.onBackPressed()
+                                    }
+                                )
+                            }
                         },
                         bottomBar = {
                             if (showBottomBar) {
@@ -361,14 +356,26 @@ fun AppNavigation(
                             authRepository = authRepository,
                             notificationsVM = notificationsVM,
                             onShowSnackbar = onShowSnackbar,
-                            onStartCamera = onStartCamera,
-                            onFlipCamera = onFlipCamera,
-                            onTakePhoto = onTakePhoto,
-                            onOpenGallery = onOpenGallery,
+                            mediaManager = mediaManager,
                             currentDestination = currentDestination,
                             onSetShowBackIcon = { forceShowBackIcon = it },
                             onSelectTab = { selectedTab = it },
                             modifier = Modifier.padding(innerPadding),
+                        )
+                    }
+
+                    if (showLogoutDialog) {
+                        CustomDialog(
+                            onDismiss = { showLogoutDialog = false },
+                            onDiscard = { showLogoutDialog = false },
+                            onConfirm = {
+                                showLogoutDialog = false
+                                scope.launch { authRepository.logOut() }
+                            },
+                            title = "Logout",
+                            text = "Are you sure you want to logout? You will need to login again to use the app",
+                            confirmButtonText = "Logout",
+                            dismissButtonText = "Cancel"
                         )
                     }
 
@@ -398,10 +405,7 @@ fun AppNavHost(
     authRepository: AuthRepository,
     notificationsVM: NotificationsVM,
     onShowSnackbar: (String, String) -> Unit,
-    onStartCamera: (PreviewView) -> Unit,
-    onFlipCamera: (PreviewView) -> Unit,
-    onTakePhoto: ((Uri) -> Unit) -> Unit,
-    onOpenGallery: ((Uri) -> Unit) -> Unit,
+    mediaManager: MediaManager,
     currentDestination: NavDestination?,
     onSetShowBackIcon: (Boolean) -> Unit,
     onSelectTab: (AppDestination) -> Unit,
@@ -415,17 +419,19 @@ fun AppNavHost(
         }
     }
 
-    LaunchedEffect(authState) {
+    LaunchedEffect(authState, currentDestination) {
+        if (currentDestination == null) return@LaunchedEffect
+
         when (authState) {
             is AuthState.Authenticated,
             is AuthState.AuthAsGuest -> {
-                if (currentDestination?.hierarchy?.any { it.hasRoute<HomeGraph>() } != true) {
+                if (currentDestination.hierarchy.any { it.hasRoute<AuthGraph>() }) {
                     navActions.goHomeAfterLogin()
                 }
             }
 
             is AuthState.Registering -> {
-                if (currentDestination?.hasRoute<SignupRoute>() != true) {
+                if (!currentDestination.hasRoute<SignupRoute>()) {
                     navController.navigate(SignupRoute) {
                         popUpTo(AuthGraph) {
                             inclusive = false
@@ -438,7 +444,7 @@ fun AppNavHost(
             }
 
             is AuthState.Unauthenticated -> {
-                if (currentDestination?.hierarchy?.any { it.hasRoute<AuthGraph>() } != true) {
+                if (!currentDestination.hierarchy.any { it.hasRoute<AuthGraph>() }) {
                     navController.navigate(AuthGraph) {
                         popUpTo(navController.graph.id) {
                             inclusive = true
@@ -503,7 +509,7 @@ fun AppNavHost(
         authGraph(
             navActions = navActions,
             onSetShowBackIcon = onSetShowBackIcon,
-            openGallery = onOpenGallery,
+            openGallery = { mediaManager.openGallery(it) },
             authState = authState,
             onShowSnackbar = onShowSnackbar,
             modifier = modifier,
@@ -535,7 +541,7 @@ fun AppNavHost(
                 var isInitialized by rememberSaveable(filterData) { mutableStateOf(false) }
 
                 LaunchedEffect(filterData) {
-                    if (filterData.culture != null || !isInitialized) {
+                    if (!isInitialized) {
                         recipeListVM.reset()
                         recipeListVM.applyCultureFilter(culture = filterData.culture)
                         isInitialized = true
@@ -571,7 +577,7 @@ fun AppNavHost(
             navActions = navActions,
             authRepository = authRepository,
             onShowSnackbar = onShowSnackbar,
-            openGallery = onOpenGallery,
+            openGallery = { mediaManager.openGallery(it) },
             modifier = modifier
         )
 
@@ -579,13 +585,13 @@ fun AppNavHost(
             navActions = navActions,
             authRepository = authRepository,
             onShowSnackbar = onShowSnackbar,
-            openGallery = onOpenGallery,
+            openGallery = { mediaManager.openGallery(it) },
             modifier = modifier
         )
 
         recipeGraph(
             navActions = navActions,
-            onOpenGallery = onOpenGallery,
+            onOpenGallery = { mediaManager.openGallery(it) },
             onShowSnackbar = onShowSnackbar,
             modifier = modifier
         )
@@ -603,7 +609,7 @@ fun AppNavHost(
 
             NewRecipeProposalScreen(
                 vm = newRecipeVM,
-                onGalleryClick = { onOpenGallery { uri -> newRecipeVM.onImageChange(uri.toString()) } },
+                onGalleryClick = { mediaManager.openGallery { uri -> newRecipeVM.onImageChange(uri.toString()) } },
                 onCameraClick = { navActions.goTo(CameraRoute) },
                 onShowSnackbar = onShowSnackbar,
                 onBack = { navActions.goBack() },
@@ -624,7 +630,7 @@ fun AppNavHost(
 
             NewRecipeProposalScreen(
                 vm = editRecipeVM,
-                onGalleryClick = { onOpenGallery { uri -> editRecipeVM.onImageChange(uri.toString()) } },
+                onGalleryClick = { mediaManager.openGallery { uri -> editRecipeVM.onImageChange(uri.toString()) } },
                 onCameraClick = { navActions.goTo(CameraRoute) },
                 onShowSnackbar = onShowSnackbar,
                 onBack = { navActions.goBack() },
@@ -645,7 +651,13 @@ fun AppNavHost(
 
             NewRecipeProposalScreen(
                 vm = duplicateRecipeVM,
-                onGalleryClick = { onOpenGallery { uri -> duplicateRecipeVM.onImageChange(uri.toString()) } },
+                onGalleryClick = {
+                    mediaManager.openGallery { uri ->
+                        duplicateRecipeVM.onImageChange(
+                            uri.toString()
+                        )
+                    }
+                },
                 onCameraClick = { navActions.goTo(CameraRoute) },
                 onShowSnackbar = onShowSnackbar,
                 onBack = { navActions.goBack() },
@@ -655,16 +667,17 @@ fun AppNavHost(
 
         composable<CameraRoute> {
             CameraScreen(
-                onStartCamera = onStartCamera,
-                onFlipCamera = onFlipCamera,
+                onStartCamera = { mediaManager.startCamera(it) },
+                onFlipCamera = { mediaManager.flipCamera(it) },
                 onTakePhoto = {
-                    onTakePhoto { uri ->
+                    mediaManager.takePhoto { uri ->
                         navController.previousBackStackEntry
                             ?.savedStateHandle
                             ?.set("photoUri", uri.toString())
                         navActions.goBack()
                     }
                 },
+                onBack = { navActions.goBack() },
                 modifier = modifier
             )
         }

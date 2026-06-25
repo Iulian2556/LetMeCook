@@ -35,6 +35,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.example.letmecook.data.AppState
 import com.example.letmecook.ui.components.common.CustomButton
@@ -79,8 +80,8 @@ fun LoginScreen(
         }
     }
 
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+    val email by vm.loginEmail.collectAsStateWithLifecycle()
+    val password by vm.loginPassword.collectAsStateWithLifecycle()
     var passwordVisible by remember { mutableStateOf(false) }
 
     Column(
@@ -119,7 +120,7 @@ fun LoginScreen(
         LabeledTextField(
             label = "Email",
             text = email,
-            onTextChange = { email = it },
+            onTextChange = vm::setLoginEmail,
             placeholderText = "example@bla.com"
         )
 
@@ -128,18 +129,31 @@ fun LoginScreen(
         LabeledTextField(
             label = "Password",
             text = password,
-            onTextChange = { password = it },
+            onTextChange = vm::setLoginPassword,
             placeholderText = "Insert your password...",
-            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            visualTransformation = if (passwordVisible) {
+                VisualTransformation.None
+            } else {
+                PasswordVisualTransformation()
+            },
             trailingIcon = {
-                val image = if (passwordVisible)
+                val image = if (passwordVisible) {
                     Icons.Filled.Visibility
-                else Icons.Filled.VisibilityOff
+                } else {
+                    Icons.Filled.VisibilityOff
+                }
 
-                val description = if (passwordVisible) "Hide password" else "Show password"
+                val description =
+                    if (passwordVisible) "Hide password" else "Show password"
 
-                IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                    Icon(imageVector = image, description)
+                IconButton(
+                    onClick = { passwordVisible = !passwordVisible },
+                ) {
+                    Icon(
+                        imageVector = image,
+                        contentDescription = description,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         )

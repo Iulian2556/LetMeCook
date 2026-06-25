@@ -16,7 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -29,8 +28,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.letmecook.data.auth.AuthState
 import com.example.letmecook.ui.components.common.AppStateWrapper
 import com.example.letmecook.ui.components.common.GuestDialog
-import com.example.letmecook.ui.components.common.ImagePickerBottomSheet
-import com.example.letmecook.ui.components.recipeDetailsComponents.AddReviewCard
 import com.example.letmecook.ui.components.recipeDetailsComponents.AddTipCard
 import com.example.letmecook.ui.components.recipeDetailsComponents.InfoChipData
 import com.example.letmecook.ui.components.recipeDetailsComponents.IngredientsSection
@@ -40,7 +37,6 @@ import com.example.letmecook.ui.components.recipeDetailsComponents.RecipeDescrip
 import com.example.letmecook.ui.components.recipeDetailsComponents.RecipeDuplicatedSection
 import com.example.letmecook.ui.components.recipeDetailsComponents.RecipeHeroSection
 import com.example.letmecook.ui.components.recipeDetailsComponents.RecipeTitleSection
-import com.example.letmecook.ui.components.recipeDetailsComponents.ReviewsSection
 import com.example.letmecook.ui.components.recipeDetailsComponents.StepsSection
 import com.example.letmecook.ui.components.recipeDetailsComponents.StoringDisclaimerCard
 import com.example.letmecook.ui.components.recipeDetailsComponents.TipSection
@@ -109,16 +105,14 @@ fun RecipeDetailsScreen(
     }
 
     var showGuestDialog by remember { mutableStateOf(false) }
-    var showBottomSheet by remember { mutableStateOf(false) }
     val isLiked by detailsVM.isLiked.collectAsStateWithLifecycle()
     val currentRecipe by detailsVM.recipe.collectAsStateWithLifecycle()
     val isOwner by detailsVM.isOwner.collectAsStateWithLifecycle()
     val isCompleted by detailsVM.isCompleted.collectAsStateWithLifecycle()
     val state by detailsVM.state.collectAsStateWithLifecycle()
-    val reviewForm by reviewsVM.reviewForm.collectAsStateWithLifecycle()
     val tipForm by tipsVM.tipForm.collectAsStateWithLifecycle()
-    val userHasReviewed by reviewsVM.userHasReviewed.collectAsStateWithLifecycle()
     val currentUserState by detailsVM.currentUserState.collectAsStateWithLifecycle()
+    val currentServings by detailsVM.servings.collectAsStateWithLifecycle()
 
     if (showGuestDialog) {
         GuestDialog(
@@ -130,26 +124,11 @@ fun RecipeDetailsScreen(
         )
     }
 
-    if (showBottomSheet) {
-        ImagePickerBottomSheet(
-            onDismiss = { showBottomSheet = false },
-            onTakePhoto = onCameraClick,
-            onChooseFromGallery = {
-                onGalleryClick()
-            },
-            onRemovePhoto = if (reviewForm.imageUrl != null) {
-                { reviewsVM.onImageChanged(null) }
-            } else null,
-            title = "Update Review Picture"
-        )
-    }
-
     AppStateWrapper(
         state = state,
         onBack = { onBack() },
         content = {
             val recipe = currentRecipe ?: return@AppStateWrapper
-            var currentServings by remember { mutableIntStateOf(recipe.servings) }
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -174,7 +153,12 @@ fun RecipeDetailsScreen(
                     showLikeButton = !isOwner
                 )
 
-                RecipeTitleSection(recipe.title, recipe.rating, recipe.numReviews)
+                RecipeTitleSection(
+                    title = recipe.title,
+                    rating = recipe.rating,
+                    numReviews = recipe.numReviews,
+                    onViewAllReviewsClick = onViewAllReviewsClick
+                )
 
                 RecipeAuthorSection(
                     authorFirstName = recipe.author.firstName,
@@ -217,7 +201,7 @@ fun RecipeDetailsScreen(
                 IngredientsSection(
                     ingredients = recipe.ingredients,
                     servings = currentServings,
-                    onServingsChange = { currentServings = it }
+                    onServingsChange = { detailsVM.updateServings(it) }
                 )
 
                 StepsSection(steps = recipe.steps)
@@ -244,38 +228,8 @@ fun RecipeDetailsScreen(
                         else showGuestDialog = true
                     },
                     onViewMoreTipsClick = onViewAllTipsClick,
-                    onUserClick = onUserClick
-                )
-
-                if (reviewForm.isVisible) {
-                    Dialog(
-                        onDismissRequest = { reviewsVM.onShowReviewForm(false) }
-                    ) {
-                        AddReviewCard(
-                            formState = reviewForm,
-                            onRatingChange = reviewsVM::onRatingChanged,
-                            onCommentChange = reviewsVM::onCommentChanged,
-                            onImageClick = { showBottomSheet = true },
-                            onPostReview = reviewsVM::postReview,
-                            onCancel = { reviewsVM.onShowReviewForm(false) }
-                        )
-                    }
-                }
-
-                ReviewsSection(
-                    reviews = recipe.lastReviews,
-                    numTotalReviews = recipe.numReviews,
-                    isOwner = isOwner,
-                    userHasReviewed = userHasReviewed,
-                    onAddReviewClick = {
-                        if (!isOwner && !userHasReviewed) {
-                            if (currentUserState is AuthState.Authenticated) reviewsVM.onShowReviewForm(true)
-                            else showGuestDialog = true
-                        }
-                    },
-                    onViewAllClick = onViewAllReviewsClick,
                     onUserClick = onUserClick,
-                    modifier = Modifier.padding(top = 16.dp)
+                    modifier = Modifier.padding(bottom = 16.dp)
                 )
             }
         }

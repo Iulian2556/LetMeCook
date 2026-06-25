@@ -23,7 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Comment
+import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.automirrored.outlined.FactCheck
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Balance
@@ -45,8 +45,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -56,8 +59,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -66,9 +69,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import coil3.compose.SubcomposeAsyncImage
-import com.example.letmecook.R
 import com.example.letmecook.data.preferenceOptions.Ingredient
 import com.example.letmecook.data.preferenceOptions.StoringOption
+import com.example.letmecook.data.review.Reply
+import com.example.letmecook.data.review.ReplyForm
 import com.example.letmecook.data.review.Review
 import com.example.letmecook.data.review.ReviewForm
 import com.example.letmecook.data.tip.Tip
@@ -388,20 +392,37 @@ fun RatingStars(
 fun RecipeRatingStars(
     rating: Float,
     reviewsCount: Int,
+    onViewAllReviewsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier
-            .padding(top = 3.dp, end = 2.dp),
+            .padding(top = 4.dp)
+            .clickable { onViewAllReviewsClick() },
         verticalAlignment = Alignment.CenterVertically
     ) {
+        Text(
+            text = "Reviews $reviewsCount",
+            style = Typography.labelMedium.copy(
+                textDecoration = TextDecoration.Underline,
+            ),
+            color = MaterialTheme.colorScheme.secondary
+        )
+
+        Text(
+            text = " • ",
+            style = Typography.labelMedium,
+            color = MaterialTheme.colorScheme.secondary,
+            modifier = Modifier.padding(horizontal = 4.dp)
+        )
+
         RatingStars(
             rating = rating.toInt(),
             starSize = 20.dp
         )
 
         Text(
-            text = "($reviewsCount)",
+            text = String.format(Locale.US, " %.1f", rating),
             style = Typography.labelMedium,
             color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.padding(start = 4.dp)
@@ -414,19 +435,17 @@ fun RecipeTitleSection(
     title: String,
     rating: Float,
     numReviews: Int,
+    onViewAllReviewsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 16.dp),
-        verticalAlignment = Alignment.Top
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.Top
     ) {
         Text(
             text = title,
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 8.dp),
             style = Typography.titleLarge.copy(
                 fontSize = 24.sp,
                 lineHeight = 30.sp
@@ -437,9 +456,9 @@ fun RecipeTitleSection(
         )
 
         RecipeRatingStars(
-            modifier = Modifier.padding(end = 10.dp),
             rating = rating,
             reviewsCount = numReviews,
+            onViewAllReviewsClick = onViewAllReviewsClick
         )
     }
 }
@@ -999,49 +1018,8 @@ fun TipSection(
  */
 
 @Composable
-fun ReviewsHeader(
-    isOwner: Boolean,
-    userHasReviewed: Boolean,
-    onAddReviewClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = "Reviews",
-            style = Typography.titleMedium,
-            color = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.padding(start = 16.dp)
-        )
-
-        if (!isOwner) {
-            if (userHasReviewed) {
-                Text(
-                    text = "Already reviewed",
-                    style = Typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(end = 16.dp)
-                )
-            } else {
-                CustomIconButton(
-                    onClick = onAddReviewClick,
-                    text = "Add a review",
-                    imageVector = Icons.Outlined.AddCircleOutline,
-                    iconSize = 20.dp,
-                    layout = 1,
-                    modifier = Modifier.padding(end = 16.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
 fun ReviewReplyItem(
-    reply: Review,
+    reply: Reply,
     onUserClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -1056,6 +1034,7 @@ fun ReviewReplyItem(
             color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.2f)
         )
         Row(
+            modifier = Modifier.padding(top = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -1066,32 +1045,57 @@ fun ReviewReplyItem(
                 size = 30,
                 onClick = { onUserClick(reply.userId) }
             )
-
-            Text(
-                text = reply.userName,
-                style = Typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.clickable {
-                    onUserClick(reply.userId)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Text(
+                        text = reply.userName,
+                        style = Typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable {
+                                onUserClick(reply.userId)
+                            }
+                    )
+                    Text(
+                        text = formatTimestamp(reply.createdAt),
+                        style = Typography.labelSmall.copy(fontSize = 11.sp),
+                        color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f)
+                    )
                 }
-            )
+                Text(
+                    text = reply.comment,
+                    style = Typography.bodySmall,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
         }
-
-        Text(
-            text = reply.comment,
-            style = Typography.bodySmall,
-            color = MaterialTheme.colorScheme.secondary
-        )
     }
 }
 
 @Composable
 fun ReviewCard(
+    modifier: Modifier = Modifier,
     review: Review,
     onUserClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    onReplyClick: (() -> Unit)? = null,
 ) {
     var showEnlargedImage by remember { mutableStateOf(false) }
+    var visibleRepliesCount by remember { mutableIntStateOf(0) }
+    var prevRepliesSize by remember { mutableIntStateOf(review.replies.size) }
+
+    LaunchedEffect(review.replies.size) {
+        if (review.replies.size > prevRepliesSize) {
+            visibleRepliesCount = review.replies.size
+        }
+        prevRepliesSize = review.replies.size
+    }
 
     if (showEnlargedImage && review.imageUrl.isNotBlank() && review.imageUrl != "null") {
         Dialog(
@@ -1192,82 +1196,80 @@ fun ReviewCard(
         }
 
         if (review.replies.isNotEmpty()) {
-            review.replies.forEach { reply ->
+            review.replies.sortedBy { it.createdAt }.take(visibleRepliesCount).forEach { reply ->
                 ReviewReplyItem(
                     reply = reply,
                     onUserClick = onUserClick
                 )
             }
         }
-    }
-}
 
-@Composable
-fun ReviewsSection(
-    reviews: List<Review>,
-    numTotalReviews: Int,
-    isOwner: Boolean,
-    userHasReviewed: Boolean,
-    onAddReviewClick: () -> Unit,
-    onViewAllClick: () -> Unit,
-    onUserClick: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val visibleReviews = reviews.take(3)
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        ReviewsHeader(
-            isOwner = isOwner,
-            userHasReviewed = userHasReviewed,
-            onAddReviewClick = onAddReviewClick
-        )
-
-        if (reviews.isEmpty()) {
-            Column(
-                modifier = Modifier.padding(horizontal = 30.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                EmptyMessage(
-                    icon = Icons.AutoMirrored.Filled.Comment,
-                    text = "Still no reviews yet? Let the author know what you think!"
-                )
+                if (review.replies.isNotEmpty()) {
+                    if (visibleRepliesCount < review.replies.size) {
+                        TextButton(
+                            onClick = {
+                                visibleRepliesCount = (visibleRepliesCount + 3).coerceAtMost(review.replies.size)
+                            },
+                            contentPadding = PaddingValues(0.dp),
+                            modifier = Modifier.padding(start = 44.dp)
+                        ) {
+                            Text(
+                                text = if (visibleRepliesCount == 0) "Show replies (${review.replies.size})" else "Show more",
+                                style = Typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+
+                    if (visibleRepliesCount > 0) {
+                        TextButton(
+                            onClick = { visibleRepliesCount = 0 },
+                            contentPadding = PaddingValues(0.dp),
+                            modifier = Modifier.padding(start = if (visibleRepliesCount >= review.replies.size) 44.dp else 0.dp)
+                        ) {
+                            Text(
+                                text = "Hide",
+                                style = Typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f)
+                            )
+                        }
+                    }
+                }
             }
-        } else {
 
-            visibleReviews.forEachIndexed { index, review ->
-                ReviewCard(
-                    review = review,
-                    onUserClick = onUserClick
-                )
-
-                if (index < visibleReviews.lastIndex) {
-                    HorizontalDivider(
-                        thickness = 2.dp,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.2f)
+            onReplyClick?.let { onClick ->
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { onClick() }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Reply,
+                        contentDescription = "Reply",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Reply",
+                        style = Typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
-        }
-
-        if (numTotalReviews > 3) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 20.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                CustomButton(
-                    text = "View all reviews",
-                    onClick = onViewAllClick
-                )
-            }
-        } else {
-            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }
@@ -1367,6 +1369,73 @@ fun AddReviewCard(
             }
         }
 
+    }
+}
+
+@Composable
+fun AddReplyCard(
+    formState: ReplyForm,
+    onCommentChange: (String) -> Unit,
+    onPostReply: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    ElevatedCard(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(20.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                "Reply",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                "Reply to this review",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.secondary
+            )
+
+            StyledTextField(
+                text = formState.comment,
+                isError = formState.commentError != null,
+                onTextChange = onCommentChange,
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = false,
+                maxLength = 150,
+                placeholderText = "E.g. I agree with you!"
+            )
+
+            if (formState.commentError != null) {
+                Text(
+                    text = formState.commentError,
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                CustomButton(
+                    text = if (formState.isSubmitting) "Posting..." else "Post Reply",
+                    onClick = onPostReply,
+                    enabled = !formState.isSubmitting,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                CustomOutlinedButton(
+                    text = "Undo",
+                    onClick = onCancel,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !formState.isSubmitting
+                )
+            }
+        }
     }
 }
 

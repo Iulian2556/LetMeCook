@@ -24,6 +24,36 @@ enum class LoadingType { NONE, EMAIL_LOGIN, EMAIL_SIGNUP, GOOGLE, GUEST, RESET, 
 
 class AuthVM(private val authRepository: AuthRepository) : ViewModel() {
 
+    private val _loginEmail = MutableStateFlow("")
+    val loginEmail: StateFlow<String> = _loginEmail.asStateFlow()
+
+    private val _loginPassword = MutableStateFlow("")
+    val loginPassword: StateFlow<String> = _loginPassword.asStateFlow()
+
+    private val _signupEmail = MutableStateFlow("")
+    val signupEmail: StateFlow<String> = _signupEmail.asStateFlow()
+
+    private val _signupPassword = MutableStateFlow("")
+    val signupPassword: StateFlow<String> = _signupPassword.asStateFlow()
+
+    private val _signupRepeatPassword = MutableStateFlow("")
+    val signupRepeatPassword: StateFlow<String> =
+        _signupRepeatPassword.asStateFlow()
+
+    private val _resetPasswordEmail = MutableStateFlow("")
+    val resetPasswordEmail: StateFlow<String> =
+        _resetPasswordEmail.asStateFlow()
+
+    private val _oldPassword = MutableStateFlow("")
+    val oldPassword: StateFlow<String> = _oldPassword.asStateFlow()
+
+    private val _newPassword = MutableStateFlow("")
+    val newPassword: StateFlow<String> = _newPassword.asStateFlow()
+
+    private val _repeatNewPassword = MutableStateFlow("")
+    val repeatNewPassword: StateFlow<String> =
+        _repeatNewPassword.asStateFlow()
+
     private val _uiState = MutableStateFlow<AppState>(AppState.Success)
     val uiState: StateFlow<AppState> = _uiState.asStateFlow()
 
@@ -34,6 +64,42 @@ class AuthVM(private val authRepository: AuthRepository) : ViewModel() {
 
     private val _uiEvents = MutableSharedFlow<UiEvent>()
     val uiEvents: SharedFlow<UiEvent> = _uiEvents.asSharedFlow()
+
+    fun setLoginEmail(value: String) {
+        _loginEmail.value = value
+    }
+
+    fun setLoginPassword(value: String) {
+        _loginPassword.value = value
+    }
+
+    fun setSignupEmail(value: String) {
+        _signupEmail.value = value
+    }
+
+    fun setSignupPassword(value: String) {
+        _signupPassword.value = value
+    }
+
+    fun setSignupRepeatPassword(value: String) {
+        _signupRepeatPassword.value = value
+    }
+
+    fun setResetPasswordEmail(value: String) {
+        _resetPasswordEmail.value = value
+    }
+
+    fun setOldPassword(value: String) {
+        _oldPassword.value = value
+    }
+
+    fun setNewPassword(value: String) {
+        _newPassword.value = value
+    }
+
+    fun setRepeatNewPassword(value: String) {
+        _repeatNewPassword.value = value
+    }
 
     fun signIn(context: Context) {
         viewModelScope.launch {
@@ -57,6 +123,7 @@ class AuthVM(private val authRepository: AuthRepository) : ViewModel() {
             val result = authRepository.signInWithEmail(email, password)
             _loadingType.value = LoadingType.NONE
             if (result.isSuccess) {
+                clearLoginFields()
                 _uiState.value = AppState.Success
             } else {
                 _uiState.value = AppState.Success
@@ -72,6 +139,7 @@ class AuthVM(private val authRepository: AuthRepository) : ViewModel() {
             val result = authRepository.signUpWithEmail(email, password)
             _loadingType.value = LoadingType.NONE
             if (result.isSuccess) {
+                clearSignupFields()
                 _uiState.value = AppState.Success
             } else {
                 _uiState.value = AppState.Success
@@ -102,6 +170,7 @@ class AuthVM(private val authRepository: AuthRepository) : ViewModel() {
             val result = authRepository.sendPasswordResetEmail(email)
             _loadingType.value = LoadingType.NONE
             if (result.isSuccess) {
+                clearResetPasswordFields()
                 _uiState.value = AppState.Success
                 _uiEvents.emit(UiEvent.ShowSnackbarSuccess("Your password reset email has been sent, please check your inbox"))
             } else {
@@ -118,6 +187,7 @@ class AuthVM(private val authRepository: AuthRepository) : ViewModel() {
             val result = authRepository.changePassword(oldPassword, newPassword)
             _loadingType.value = LoadingType.NONE
             if (result.isSuccess) {
+                clearChangePasswordFields()
                 _uiState.value = AppState.Success
                 _uiEvents.emit(UiEvent.ShowSnackbarSuccess("Password changed successfully"))
             } else {
@@ -125,6 +195,27 @@ class AuthVM(private val authRepository: AuthRepository) : ViewModel() {
                 _uiEvents.emit(UiEvent.ShowSnackbarError(result.exceptionOrNull()?.message ?: "Unknown error"))
             }
         }
+    }
+
+    private fun clearLoginFields() {
+        _loginEmail.value = ""
+        _loginPassword.value = ""
+    }
+
+    private fun clearSignupFields() {
+        _signupEmail.value = ""
+        _signupPassword.value = ""
+        _signupRepeatPassword.value = ""
+    }
+
+    private fun clearResetPasswordFields() {
+        _resetPasswordEmail.value = ""
+    }
+
+    private fun clearChangePasswordFields() {
+        _oldPassword.value = ""
+        _newPassword.value = ""
+        _repeatNewPassword.value = ""
     }
 
     fun resetState() {

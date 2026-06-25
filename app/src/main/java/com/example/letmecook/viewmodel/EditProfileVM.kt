@@ -216,7 +216,8 @@ class EditUserProfileVM(
     }
 
     fun setNickname(newNickname: String) {
-        _userProfile.update { it?.copy(nickname = newNickname) }
+        val normalized = newNickname.lowercase().replace(" ", "")
+        _userProfile.update { it?.copy(nickname = normalized) }
     }
 
     fun setCookingRole(cookingRole: CookingRole) {
@@ -240,8 +241,10 @@ class EditUserProfileVM(
             state?.let { s ->
                 val updated = if (s.dietaryRestrictions.contains(item)) {
                     s.dietaryRestrictions.filter { it != item }
-                } else {
+                } else if (s.dietaryRestrictions.size < 2) {
                     s.dietaryRestrictions + item
+                } else {
+                    s.dietaryRestrictions
                 }
                 s.copy(dietaryRestrictions = updated)
             }
@@ -327,6 +330,24 @@ class EditUserProfileVM(
 
             try {
                 var updatedProfile = currentProfile
+                val wasRegistering = authRepository.authState.value is AuthState.Registering
+
+                val oldNickname = if (wasRegistering) null else _initialUserProfile.value?.nickname
+                if (currentProfile.nickname != oldNickname) {
+                    val isAvailableResult = userRepository.isNicknameAvailable(currentProfile.nickname)
+
+                    if (isAvailableResult.isFailure) {
+                        val errorMsg = isAvailableResult.exceptionOrNull()?.message ?: "Error checking nickname"
+                        _uiEvents.emit(UiEvent.ShowSnackbarError(errorMsg))
+                        return@launch
+                    }
+
+                    val isAvailable = isAvailableResult.getOrNull() ?: false
+                    if (!isAvailable) {
+                        _uiEvents.emit(UiEvent.ShowSnackbarError("Nickname already taken, please choose another one"))
+                        return@launch
+                    }
+                }
 
                 if (currentProfile.profilePicUrl != _initialUserProfile.value?.profilePicUrl) {
                     val photoUrl = currentProfile.profilePicUrl
@@ -363,7 +384,7 @@ class EditUserProfileVM(
                     return@launch
                 }
 
-                val wasRegistering = authRepository.authState.value is AuthState.Registering
+                userRepository.setNickname(updatedProfile.id, oldNickname, updatedProfile.nickname)
 
                 _initialUserProfile.value = updatedProfile.copy()
 

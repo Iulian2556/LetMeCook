@@ -20,6 +20,11 @@ class UserRepositoryImpl(
 ) : UserRepository {
 
     private val usersCollection = firestore.collection(Collections.USERS)
+    private val nicknamesCollection = firestore.collection(Collections.NICKNAMES)
+
+    private fun normalizeNickname(nickname: String): String {
+        return nickname.lowercase().replace(" ", "")
+    }
 
     override fun getUserFlow(userId: String): Flow<Result<User?>> {
 
@@ -97,6 +102,36 @@ class UserRepositoryImpl(
             } catch (e: Exception) {
                 Log.w("UserRepositoryImpl", "Could not delete old profile picture: ${e.message}")
             }
+        }
+    }
+
+    override suspend fun isNicknameAvailable(nickname: String): Result<Boolean> {
+        return try {
+            val normalized = normalizeNickname(nickname)
+            val doc = nicknamesCollection.document(normalized).get().await()
+            Result.success(!doc.exists())
+        } catch (e: Exception) {
+            Result.failure(CustomException("Error checking nickname availability", e))
+        }
+    }
+
+    override suspend fun setNickname(userId: String, oldNickname: String?, newNickname: String): Result<Unit> {
+        return try {
+            val normalizedNew = normalizeNickname(newNickname)
+            val batch = firestore.batch()
+
+            if (!oldNickname.isNullOrBlank()) {
+                val normalizedOld = normalizeNickname(oldNickname)
+                if (normalizedOld != normalizedNew) {
+                    batch.delete(nicknamesCollection.document(normalizedOld))
+                }
+            }
+
+            batch.set(nicknamesCollection.document(normalizedNew), mapOf("userId" to userId))
+            batch.commit().await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(CustomException("Error updating nickname", e))
         }
     }
 }

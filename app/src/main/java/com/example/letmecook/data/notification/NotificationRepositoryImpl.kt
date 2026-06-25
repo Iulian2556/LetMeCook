@@ -2,6 +2,7 @@ package com.example.letmecook.data.notification
 
 import com.example.letmecook.data.CustomException
 import com.example.letmecook.data.recipe.Recipe
+import com.example.letmecook.data.review.Reply
 import com.example.letmecook.data.review.Review
 import com.example.letmecook.data.tip.Tip
 import com.example.letmecook.data.user.User
@@ -86,6 +87,33 @@ class NotificationRepositoryImpl(
                 recipeId = review.recipeId,
                 userId = toUserId,
                 type = 1,
+                timestamp = System.currentTimeMillis()
+            )
+            docRef.set(notification).await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(CustomException("Something went wrong adding the notification", e))
+        }
+    }
+
+    override suspend fun addReplyNotification(reply: Reply, recipeId: String, toUserId: String): Result<Unit> {
+        if (reply.userId == toUserId) {
+            return Result.failure(CustomException("User is the same"))
+        }
+
+        return try {
+            val docRef = notificationCollection.document()
+            val notification = Notification(
+                id = docRef.id,
+                author = NotificationAuthor(
+                    userId = reply.userId,
+                    firstName = reply.firstName,
+                    lastName = reply.lastName,
+                    profilePictureUrl = reply.userAvatar
+                ),
+                recipeId = recipeId,
+                userId = toUserId,
+                type = 5,
                 timestamp = System.currentTimeMillis()
             )
             docRef.set(notification).await()

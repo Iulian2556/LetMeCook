@@ -1,10 +1,12 @@
 package com.example.letmecook.ui.screens
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -29,10 +31,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.letmecook.data.auth.AuthState
+import com.example.letmecook.data.review.ReviewSortOrder
 import com.example.letmecook.ui.components.common.CustomIconButton
 import com.example.letmecook.ui.components.common.EmptyMessage
 import com.example.letmecook.ui.components.common.GuestDialog
 import com.example.letmecook.ui.components.common.ImagePickerBottomSheet
+import com.example.letmecook.ui.components.filterComponents.OptionPicker
+import com.example.letmecook.ui.components.recipeDetailsComponents.AddReplyCard
 import com.example.letmecook.ui.components.recipeDetailsComponents.AddReviewCard
 import com.example.letmecook.ui.components.recipeDetailsComponents.ReviewCard
 import com.example.letmecook.utilities.UiEvent
@@ -64,7 +69,9 @@ fun AllReviewsScreen(
     }
 
     val reviews by viewModel.reviews.collectAsStateWithLifecycle()
+    val sortOrder by viewModel.sortOrder.collectAsStateWithLifecycle()
     val reviewForm by viewModel.reviewForm.collectAsStateWithLifecycle()
+    val replyForm by viewModel.replyForm.collectAsStateWithLifecycle()
     val userHasReviewed by viewModel.userHasReviewed.collectAsStateWithLifecycle()
     val currentUserState by viewModel.currentUserState.collectAsStateWithLifecycle()
 
@@ -96,23 +103,44 @@ fun AllReviewsScreen(
                 color = MaterialTheme.colorScheme.secondary,
             )
 
-            if (!isOwner && !userHasReviewed){
-                CustomIconButton(
-                    onClick = {
-                        if (currentUserState is AuthState.Authenticated) {
-                            viewModel.onShowReviewForm(true)
-                        } else {
-                            showGuestDialog = true
-                        }
-                    },
-                    text = "Add a review",
-                    imageVector = Icons.Outlined.AddCircleOutline,
-                    iconSize = 20.dp,
-                    layout = 1,
-                )
+            if (!isOwner) {
+                if (!userHasReviewed) {
+                    CustomIconButton(
+                        onClick = {
+                            if (currentUserState is AuthState.Authenticated) {
+                                viewModel.onShowReviewForm(true)
+                            } else {
+                                showGuestDialog = true
+                            }
+                        },
+                        text = "Add a review",
+                        imageVector = Icons.Outlined.AddCircleOutline,
+                        iconSize = 20.dp,
+                        layout = 1,
+                    )
+                } else {
+                    Text(
+                        text = "Already reviewed",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.outline
+                    )
+                }
             }
 
         }
+
+        if (reviews.isNotEmpty()) {
+            OptionPicker(
+                label = "Order by: ",
+                selectedItem = sortOrder,
+                options = ReviewSortOrder.entries,
+                itemLabel = { it.uiLabel },
+                onItemSelected = { viewModel.updateSortOrder(it) },
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+        }
+
+        Spacer(Modifier.padding(bottom = 10.dp))
 
         Box(modifier = Modifier.weight(1f)) {
             if (reviews.isEmpty()) {
@@ -130,7 +158,14 @@ fun AllReviewsScreen(
                     itemsIndexed(reviews) { index, review ->
                         ReviewCard(
                             review = review,
-                            onUserClick = onUserClick
+                            onUserClick = onUserClick,
+                            onReplyClick = {
+                                if (currentUserState is AuthState.Authenticated) {
+                                    viewModel.onShowReplyForm(true, review.id)
+                                } else {
+                                    showGuestDialog = true
+                                }
+                            }
                         )
                         if (index < reviews.lastIndex) {
                             HorizontalDivider(
@@ -164,6 +199,16 @@ fun AllReviewsScreen(
                     viewModel.postReview()
                 },
                 onCancel = { viewModel.onShowReviewForm(false) }
+            )
+        }
+    }
+    if (replyForm.isVisible) {
+        Dialog(onDismissRequest = { viewModel.onShowReplyForm(false) }) {
+            AddReplyCard(
+                formState = replyForm,
+                onCommentChange = viewModel::onReplyCommentChanged,
+                onPostReply = viewModel::postReply,
+                onCancel = { viewModel.onShowReplyForm(false) }
             )
         }
     }

@@ -245,16 +245,8 @@ class RecipeRepositoryImpl(
                     } else tip
                 }
 
-                val updatedReviews = recipe.lastReviews.map { review ->
-                    if (review.userId == userId) {
-                        recipeChanged = true
-                        review.copy(userName = nickname, firstName = firstName, lastName = lastName, userAvatar = profilePicUrl)
-                    } else review
-                }
-
                 if (recipeChanged) {
                     batch.update(recipeDoc.reference, "lastTips", updatedTips)
-                    batch.update(recipeDoc.reference, "lastReviews", updatedReviews)
                     modified = true
                 }
             }
@@ -277,14 +269,12 @@ class RecipeRepositoryImpl(
 
     override suspend fun updateRecipeReviews(
         recipeId: String,
-        reviews: List<Review>,
         numStars: Double,
         numReviews: Int
     ): Result<Unit> {
         return try {
             recipeCollection.document(recipeId).update(
                 mapOf(
-                    "lastReviews" to reviews,
                     "numStars" to numStars,
                     "numReviews" to numReviews
                 )

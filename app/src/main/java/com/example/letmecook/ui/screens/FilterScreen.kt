@@ -47,10 +47,11 @@ fun FilterScreen(
     onShowResults: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val activeFilters by viewModel.activeFilters.collectAsStateWithLifecycle()
+    val activeFilters by viewModel.draftFilters.collectAsStateWithLifecycle()
+    val arePreferencesApplied by viewModel.draftArePreferencesApplied.collectAsStateWithLifecycle()
     val availableOptions by viewModel.availableOptions.collectAsStateWithLifecycle()
     val user by viewModel.currentUser.collectAsStateWithLifecycle()
-    val arePreferencesApplied by viewModel.arePreferencesApplied.collectAsStateWithLifecycle()
+
 
     var showGuestDialog by remember { mutableStateOf(false) }
 
@@ -97,14 +98,14 @@ fun FilterScreen(
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (activeFilters.toActiveFiltersList().isNotEmpty())
-                        TextButton(
-                            onClick = { viewModel.onFilterChange(ActiveFilter.ClearAll) }
-                        ) {
-                            Text(
-                                text = "Clear All",
-                                style = MaterialTheme.typography.labelMedium
-                            )
-                        }
+                            TextButton(
+                                onClick = { viewModel.onFilterChange(ActiveFilter.ClearAll, isDraft = true) }
+                            ) {
+                                Text(
+                                    text = "Clear All",
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
                     }
                 }
 
@@ -113,7 +114,7 @@ fun FilterScreen(
                         if (user == null) {
                             showGuestDialog = true
                         } else {
-                            viewModel.onFilterChange(ActiveFilter.ApplyUserPreferences)
+                            viewModel.onFilterChange(ActiveFilter.ApplyUserPreferences, isDraft = true)
                         }
                     },
                     text = if (arePreferencesApplied) "Personal preferences applied" else "Apply your preferences",
@@ -129,7 +130,7 @@ fun FilterScreen(
                     title = "Cost Range",
                     items = Recipe.CostLevel.entries.toSet(),
                     selectedItems = activeFilters.costRanges,
-                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.Cost(it)) },
+                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.Cost(it), isDraft = true) },
                     itemContent = { item ->
                         Text(
                             text = item.uiLabel,
@@ -141,7 +142,7 @@ fun FilterScreen(
                     title = "Difficulty",
                     items = Recipe.DifficultyLevel.entries.toSet(),
                     selectedItems = activeFilters.difficulties,
-                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.Difficulty(it)) },
+                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.Difficulty(it), isDraft = true) },
                     itemContent = { item ->
                         Text(
                             text = item.uiLabel,
@@ -154,13 +155,13 @@ fun FilterScreen(
                     currentRange = activeFilters.timeRange,
                     valueRange = DEF_TIME_RANGE,
                     steps = 0,
-                    onRangeChange = { viewModel.onFilterChange(ActiveFilter.Time(it)) },
+                    onRangeChange = { viewModel.onFilterChange(ActiveFilter.Time(it), isDraft = true) },
                 )
                 ChipSelectionGroup(
                     title = "Star",
                     items = (1..5).toSet(),
                     selectedItems = activeFilters.stars,
-                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.Stars(it)) },
+                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.Stars(it), isDraft = true) },
                     itemContent = { starCount ->
                         FlexibleStarRating(
                             rating = starCount.toFloat(),
@@ -177,12 +178,10 @@ fun FilterScreen(
                     selectedItems = activeFilters.ingredients,
                     onSearchTextChange = {
                         viewModel.onFilterChange(
-                            ActiveFilter.SearchIngredients(
-                                it
-                            )
+                            ActiveFilter.SearchIngredients(it), isDraft = true
                         )
                     },
-                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.ToggleIngredients(it)) },
+                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.ToggleIngredients(it), isDraft = true) },
                     placeholderText = "P.es. Butter",
                 )
 
@@ -194,7 +193,7 @@ fun FilterScreen(
                     )
                     EditableServingsRow(
                         servings = activeFilters.servings,
-                        onServingsChange = { viewModel.onFilterChange(ActiveFilter.Servings(it)) },
+                        onServingsChange = { viewModel.onFilterChange(ActiveFilter.Servings(it), isDraft = true) },
                     )
                 }
 
@@ -202,7 +201,7 @@ fun FilterScreen(
                     title = "Dietary Restrictions",
                     items = availableOptions?.dietaryRestrictions ?: emptySet(),
                     selectedItems = activeFilters.dietaryRestrictions,
-                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.DietaryRestrictionFilter(it)) },
+                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.DietaryRestrictionFilter(it), isDraft = true) },
                     itemContent = { item ->
                         Text(
                             text = item.name,
@@ -214,7 +213,7 @@ fun FilterScreen(
                     title = "Type",
                     items = availableOptions?.types ?: emptySet(),
                     selectedItems = activeFilters.types,
-                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.TypeFilter(it)) },
+                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.TypeFilter(it), isDraft = true) },
                     itemContent = { item ->
                         Text(
                             text = item.name,
@@ -226,7 +225,7 @@ fun FilterScreen(
                     title = "Culture",
                     items = availableOptions?.cultures ?: emptySet(),
                     selectedItems = activeFilters.cultures,
-                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.CultureFilter(it)) },
+                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.CultureFilter(it), isDraft = true) },
                     itemContent = { item ->
                         Text(
                             text = item.name,
@@ -240,15 +239,16 @@ fun FilterScreen(
                     items = availableOptions?.allergies ?: emptySet(),
                     suggestedItems = availableOptions?.allergies?.take(3)?.toSet() ?: emptySet(),
                     selectedItems = activeFilters.allergies,
-                    onSearchTextChange = { viewModel.onFilterChange(ActiveFilter.SearchAllergies(it)) },
-                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.ToggleAllergies(it)) },
+                    onSearchTextChange = { viewModel.onFilterChange(ActiveFilter.SearchAllergies(it), isDraft = true) },
+                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.ToggleAllergies(it), isDraft = true) },
                     placeholderText = "P.es. Butter",
+                    itemLabel = { allergy -> "No ${allergy.name}" }
                 )
                 ChipSelectionGroup(
                     title = "Storing Options",
                     items = availableOptions?.storingOptions ?: emptySet(),
                     selectedItems = activeFilters.storingOptions,
-                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.StoringOptionFilter(it)) },
+                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.StoringOptionFilter(it), isDraft = true) },
                     itemContent = { item ->
                         Text(
                             text = item.name,
@@ -261,7 +261,10 @@ fun FilterScreen(
 
         CustomOutlinedButton(
             text = "Show Results",
-            onClick = onShowResults,
+            onClick = {
+                viewModel.applyDrafts()
+                onShowResults()
+            },
             widthFraction = 0.75F
         )
     }

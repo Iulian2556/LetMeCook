@@ -60,6 +60,12 @@ class RecipeListVM(
     private val _activeFilters = MutableStateFlow<Filters>(Filters())
     val activeFilters = _activeFilters.asStateFlow()
 
+    private val _draftFilters = MutableStateFlow<Filters>(Filters())
+    val draftFilters = _draftFilters.asStateFlow()
+
+    private val _draftArePreferencesApplied = MutableStateFlow(false)
+    val draftArePreferencesApplied = _draftArePreferencesApplied.asStateFlow()
+
     @OptIn(ExperimentalCoroutinesApi::class)
     private val _userResult: StateFlow<Result<User?>> =
         authRepository.authState.flatMapLatest { auth ->
@@ -109,61 +115,37 @@ class RecipeListVM(
         )
 
     private val _arePreferencesApplied = MutableStateFlow(false)
-    val arePreferencesApplied = _arePreferencesApplied.asStateFlow()
 
-    fun onFilterChange(filter: ActiveFilter) {
-        _activeFilters.update { current ->
+    fun syncDrafts() {
+        _draftFilters.value = _activeFilters.value
+        _draftArePreferencesApplied.value = _arePreferencesApplied.value
+    }
+
+    fun applyDrafts() {
+        _activeFilters.value = _draftFilters.value
+        _arePreferencesApplied.value = _draftArePreferencesApplied.value
+    }
+    fun onFilterChange(filter: ActiveFilter, isDraft: Boolean = false) {
+        val updateLogic = { current: Filters ->
             val newState = when (filter) {
                 is ActiveFilter.Cost -> current.copy(costRanges = current.costRanges.toggle(filter.value))
-                is ActiveFilter.Difficulty -> current.copy(
-                    difficulties = current.difficulties.toggle(
-                        filter.level
-                    )
-                )
-
+                is ActiveFilter.Difficulty -> current.copy(difficulties = current.difficulties.toggle(filter.level))
                 is ActiveFilter.Stars -> current.copy(stars = current.stars.toggle(filter.count))
                 is ActiveFilter.Time -> current.copy(timeRange = filter.range)
                 is ActiveFilter.ResetTime -> current.copy(timeRange = DEF_TIME_RANGE)
-                is ActiveFilter.CultureFilter -> current.copy(
-                    cultures = current.cultures.toggle(
-                        filter.culture
-                    )
-                )
-
+                is ActiveFilter.CultureFilter -> current.copy(cultures = current.cultures.toggle(filter.culture))
                 is ActiveFilter.TypeFilter -> current.copy(types = current.types.toggle(filter.type))
-                is ActiveFilter.DietaryRestrictionFilter -> current.copy(
-                    dietaryRestrictions = current.dietaryRestrictions.toggle(
-                        filter.diet
-                    )
-                )
-
-                is ActiveFilter.StoringOptionFilter -> current.copy(
-                    storingOptions = current.storingOptions.toggle(
-                        filter.storingOpt
-                    )
-                )
-
-                is ActiveFilter.ToggleIngredients -> current.copy(
-                    ingredients = current.ingredients.toggle(
-                        filter.ingredient
-                    )
-                )
-
-                is ActiveFilter.ToggleAllergies -> current.copy(
-                    allergies = current.allergies.toggle(
-                        filter.allergy
-                    )
-                )
-
+                is ActiveFilter.DietaryRestrictionFilter -> current.copy(dietaryRestrictions = current.dietaryRestrictions.toggle(filter.diet))
+                is ActiveFilter.StoringOptionFilter -> current.copy(storingOptions = current.storingOptions.toggle(filter.storingOpt))
+                is ActiveFilter.ToggleIngredients -> current.copy(ingredients = current.ingredients.toggle(filter.ingredient))
+                is ActiveFilter.ToggleAllergies -> current.copy(allergies = current.allergies.toggle(filter.allergy))
                 is ActiveFilter.SearchIngredients -> current.copy(ingredientSearchText = filter.text)
                 is ActiveFilter.SearchAllergies -> current.copy(allergySearchText = filter.text)
                 is ActiveFilter.ClearAll -> Filters()
                 is ActiveFilter.ApplyUserPreferences -> {
                     currentUser.value?.let { user ->
                         Filters(
-                            cultures = if (user.favoriteCuisine?.name?.isNotEmpty() == true) setOf(
-                                user.favoriteCuisine
-                            ) else emptySet(),
+                            cultures = if (user.favoriteCuisine?.name?.isNotEmpty() == true) setOf(user.favoriteCuisine) else emptySet(),
                             dietaryRestrictions = user.dietaryRestrictions.toSet(),
                             types = user.types.toSet(),
                             ingredients = user.favoriteIngredients.toSet(),
@@ -171,14 +153,25 @@ class RecipeListVM(
                         )
                     } ?: current
                 }
-
                 is ActiveFilter.ResetServings -> current.copy(servings = DEF_SERVING)
-                is ActiveFilter.Servings -> current.copy(
-                    servings = if (filter.servings < 1) 1 else filter.servings
-                )
+                is ActiveFilter.Servings -> current.copy(servings = if (filter.servings < 1) 1 else filter.servings)
             }
-            _arePreferencesApplied.value = filter is ActiveFilter.ApplyUserPreferences && currentUser.value != null
+
+            val isPrefsApplied = filter is ActiveFilter.ApplyUserPreferences && currentUser.value != null
+            if (isDraft) {
+                _draftArePreferencesApplied.value = isPrefsApplied
+            } else {
+                _arePreferencesApplied.value = isPrefsApplied
+            }
+
             newState
+        }
+
+        if (isDraft) {
+            _draftFilters.update(updateLogic)
+        } else {
+            _activeFilters.update(updateLogic)
+            _draftFilters.update(updateLogic)
         }
     }
 

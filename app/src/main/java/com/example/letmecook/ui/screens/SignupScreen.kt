@@ -34,6 +34,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.example.letmecook.data.AppState
 import com.example.letmecook.ui.components.common.CustomButton
@@ -74,9 +75,9 @@ fun SignupScreen(
         }
     }
 
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var repeatPassword by remember { mutableStateOf("") }
+    val email by vm.signupEmail.collectAsStateWithLifecycle()
+    val password by vm.signupPassword.collectAsStateWithLifecycle()
+    val repeatPassword by vm.signupRepeatPassword.collectAsStateWithLifecycle()
     var passwordVisible by remember { mutableStateOf(false) }
     var repeatPasswordVisible by remember { mutableStateOf(false) }
 
@@ -119,7 +120,7 @@ fun SignupScreen(
         LabeledTextField(
             label = "Email",
             text = email,
-            onTextChange = { email = it },
+            onTextChange = vm::setSignupEmail,
             placeholderText = "example@bla.com"
         )
 
@@ -128,18 +129,28 @@ fun SignupScreen(
         LabeledTextField(
             label = "Password",
             text = password,
-            onTextChange = { password = it },
+            onTextChange = vm::setSignupPassword,
             placeholderText = "Insert your password...",
-            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            visualTransformation = if (passwordVisible) {
+                VisualTransformation.None
+            } else {
+                PasswordVisualTransformation()
+            },
             trailingIcon = {
-                val image = if (passwordVisible)
+                val image = if (passwordVisible) {
                     Icons.Filled.Visibility
-                else Icons.Filled.VisibilityOff
+                } else {
+                    Icons.Filled.VisibilityOff
+                }
 
-                val description = if (passwordVisible) "Hide password" else "Show password"
-
-                IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                    Icon(imageVector = image, description)
+                IconButton(
+                    onClick = { passwordVisible = !passwordVisible }
+                ) {
+                    Icon(
+                        imageVector = image,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         )
@@ -149,19 +160,35 @@ fun SignupScreen(
         LabeledTextField(
             label = "Repeat Password",
             text = repeatPassword,
-            onTextChange = { repeatPassword = it },
+            onTextChange = vm::setSignupRepeatPassword,
             placeholderText = "Repeat your password...",
-            errorMessage = if (showPasswordError) "Passwords do not match" else null,
-            visualTransformation = if (repeatPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            errorMessage = if (showPasswordError) {
+                "Passwords do not match"
+            } else {
+                null
+            },
+            visualTransformation = if (repeatPasswordVisible) {
+                VisualTransformation.None
+            } else {
+                PasswordVisualTransformation()
+            },
             trailingIcon = {
-                val image = if (repeatPasswordVisible)
+                val image = if (repeatPasswordVisible) {
                     Icons.Filled.Visibility
-                else Icons.Filled.VisibilityOff
+                } else {
+                    Icons.Filled.VisibilityOff
+                }
 
-                val description = if (repeatPasswordVisible) "Hide password" else "Show password"
-
-                IconButton(onClick = { repeatPasswordVisible = !repeatPasswordVisible }) {
-                    Icon(imageVector = image, description)
+                IconButton(
+                    onClick = {
+                        repeatPasswordVisible = !repeatPasswordVisible
+                    }
+                ) {
+                    Icon(
+                        imageVector = image,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         )

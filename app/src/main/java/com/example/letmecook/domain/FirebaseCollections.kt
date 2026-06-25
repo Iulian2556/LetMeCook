@@ -11,4 +11,5 @@ object Collections {
     const val DIETARY_RESTRICTIONS = "dietaryRestrictions"
     const val STORING_OPTIONS = "storingOptions"
     const val NOTIFICATIONS = "notifications"
+    const val NICKNAMES = "nicknames"
 }

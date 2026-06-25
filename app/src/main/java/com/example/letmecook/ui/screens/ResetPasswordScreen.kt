@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.letmecook.data.AppState
 import com.example.letmecook.ui.components.common.CustomButton
 import com.example.letmecook.ui.components.editComponents.LabeledTextField
@@ -37,7 +38,7 @@ fun ResetPasswordScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var email by remember { mutableStateOf("") }
+    val email by vm.resetPasswordEmail.collectAsStateWithLifecycle()
     val uiState by vm.uiState.collectAsState()
     val isLoading = uiState is AppState.Loading
 
@@ -89,7 +90,7 @@ fun ResetPasswordScreen(
         LabeledTextField(
             label = "Email",
             text = email,
-            onTextChange = { email = it },
+            onTextChange = vm::setResetPasswordEmail,
             placeholderText = "example@bla.com",
             enabled = !isLoading
         )
