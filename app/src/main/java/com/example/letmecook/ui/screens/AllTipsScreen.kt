@@ -1,13 +1,14 @@
 package com.example.letmecook.ui.screens
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LightbulbCircle
+import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,11 +18,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.letmecook.data.auth.AuthState
 import com.example.letmecook.ui.components.common.EmptyMessage
-import com.example.letmecook.ui.components.recipedetails.AddTipCard
-import com.example.letmecook.ui.components.recipedetails.TipCard
-import com.example.letmecook.SessionManager
+import com.example.letmecook.ui.components.recipeDetailsComponents.AddTipCard
+import com.example.letmecook.ui.components.recipeDetailsComponents.TipCard
+import com.example.letmecook.ui.components.common.CustomIconButton
 import com.example.letmecook.ui.components.common.GuestDialog
+import com.example.letmecook.utilities.UiEvent
 import com.example.letmecook.viewmodel.TipsVM
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -29,12 +33,28 @@ import com.example.letmecook.viewmodel.TipsVM
 fun AllTipsScreen(
     viewModel: TipsVM,
     onUserClick: (String) -> Unit,
-    onPostTipSuccess: () -> Unit,
+    onShowSnackbar: (String, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val tips by viewModel.tips.collectAsState()
-    val tipForm by viewModel.tipForm.collectAsState()
+    LaunchedEffect(Unit) {
+        viewModel.uiEvents.collect { event ->
+            when (event) {
+                is UiEvent.ShowSnackbarInfo -> onShowSnackbar(event.message, "0")
+                is UiEvent.ShowSnackbarSuccess -> {
+                    onShowSnackbar(event.message, "1")
+                }
+                is UiEvent.ShowSnackbarWarning -> onShowSnackbar(event.message, "2")
+                is UiEvent.ShowSnackbarError -> onShowSnackbar(event.message, "3")
+            }
+        }
+    }
+
+    val tips by viewModel.tips.collectAsStateWithLifecycle()
+    val tipForm by viewModel.tipForm.collectAsStateWithLifecycle()
+    val currentUserState by viewModel.currentUserState.collectAsState()
+
     var showGuestDialog by remember { mutableStateOf(false) }
+
     Column(modifier = modifier.fillMaxSize()) {
 
         Row(
@@ -50,17 +70,18 @@ fun AllTipsScreen(
                 color = MaterialTheme.colorScheme.secondary,
             )
 
-            Text(
-                text = "+ Add a tip",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.clickable {
-                    if (SessionManager.currentUserId != null) {
+            CustomIconButton(
+                onClick = {
+                    if (currentUserState is AuthState.Authenticated) {
                         viewModel.onShowTipForm(true)
                     } else {
                         showGuestDialog = true
                     }
-                }
+                },
+                text = "Add a tip",
+                imageVector = Icons.Outlined.AddCircleOutline,
+                iconSize = 20.dp,
+                layout = 1,
             )
         }
 
@@ -102,7 +123,7 @@ fun AllTipsScreen(
             AddTipCard(
                 tipFormState = tipForm,
                 onContentChange = { viewModel.onContentChanged(it) },
-                onPostTip = { viewModel.postTip(onSuccess = onPostTipSuccess) },
+                onPostTip = { viewModel.postTip() },
                 onCancel = { viewModel.onShowTipForm(false) }
             )
         }

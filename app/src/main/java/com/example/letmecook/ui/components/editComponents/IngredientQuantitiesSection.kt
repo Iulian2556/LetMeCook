@@ -24,7 +24,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.letmecook.data.ingredient.Ingredient
+import com.example.letmecook.data.preferenceOptions.Ingredient
 import java.util.Locale
 
 @Composable
@@ -143,7 +143,6 @@ private fun formatQuantity(value: Double): String {
     return if (value % 1.0 == 0.0) {
         value.toInt().toString()
     } else {
-        // Fondamentale usare Locale.US per avere il punto decimale
         String.format(Locale.US, "%.1f", value)
     }
 }

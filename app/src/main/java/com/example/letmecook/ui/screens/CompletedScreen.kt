@@ -17,13 +17,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.letmecook.data.recipe.CompactRecipe
+import com.example.letmecook.data.recipe.Recipe
 import com.example.letmecook.ui.components.common.EmptyMessage
 import com.example.letmecook.ui.components.recipeComponents.RecipeCard
 
 @Composable
 fun CompletedScreen(
     completedRecipes: List<CompactRecipe>,
-    onRecipeClick: (String) -> Unit,
+    onRecipeClick: (CompactRecipe) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -59,7 +60,7 @@ fun CompletedScreen(
                 items(completedRecipes) { compactRecipe ->
                     RecipeCard(
                         recipe = compactRecipe,
-                        onClick = { onRecipeClick(compactRecipe.id) },
+                        onClick = { onRecipeClick(compactRecipe) },
                         compact = true
                     )
                 }

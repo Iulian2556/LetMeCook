@@ -7,16 +7,27 @@ import kotlinx.serialization.Serializable
 object AuthGraph
 
 @Serializable
-data class ProfileGraph(val userId: String?)
+object HomeGraph
 
 @Serializable
-data class RecipeGraph(val recipeId: String)
+object RecipesGraph
 
+@Serializable
+object NotificationsGraph
+
+@Serializable
+data class ProfileTabGraph(val userId: String?)
+
+@Serializable
+data class RecipeGraph(val recipeId: String, val authorId: String)
 
 // ROUTES
 
 @Serializable
 object HomeRoute
+
+@Serializable
+object NotificationsRoute
 
 
 // AUTH DESTINATIONS
@@ -25,6 +36,9 @@ object LoginRoute
 
 @Serializable
 object SignupRoute
+
+@Serializable
+object EmailSignupRoute
 
 @Serializable
 object ResetPasswordRoute
@@ -73,4 +87,9 @@ object CreateRecipeRoute
 data class EditRecipeRoute(val recipeId: String)
 
 @Serializable
+data class DuplicateRecipeRoute(val duplicateRecipeId: String)
+
+@Serializable
 object CameraRoute
+@Serializable
+data class UserProfileGraph(val userId: String?)

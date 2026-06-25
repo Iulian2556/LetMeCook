@@ -17,7 +17,6 @@ private val DarkColorScheme = darkColorScheme(
     tertiary = LightGrey, // Secondary Text Color
     primaryContainer = DarkCardColor, // Card color
     secondaryContainer = SecondaryDarkGrey, // Card Background color
-    tertiaryContainer = Color(0xFFE0E0E0)
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -27,13 +26,11 @@ private val LightColorScheme = lightColorScheme(
     tertiary = DarkWhite, // Secondary Text Color
     primaryContainer = WhiteCardColor, // Card color
     secondaryContainer = SecondaryWhite, // Card Background color
-    tertiaryContainer = Color(0xFFE0E0E0)
 )
 
 @Composable
 fun LetMeCookTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {

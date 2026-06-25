@@ -34,10 +34,10 @@ fun CustomOutlinedButton(
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(widthFraction),
-        shape = RoundedCornerShape(5.dp), // Pill shape to match the image
+        shape = RoundedCornerShape(5.dp),
         border = BorderStroke(1.5.dp, RedPrimary),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = RedPrimary
         )
     ) {

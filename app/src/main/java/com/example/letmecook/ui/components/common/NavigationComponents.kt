@@ -12,10 +12,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -42,7 +45,9 @@ fun AppTopBar(
     showMenuIcon: Boolean = false,
     onMenuClick: () -> Unit = {},
     showBackIcon: Boolean = false,
-    onBackClick: () -> Unit = {}
+    onBackClick: () -> Unit = {},
+    showEdit: Boolean = false,
+    onEditClick: () -> Unit = {}
 ) {
     CenterAlignedTopAppBar(
         title = {
@@ -64,10 +69,19 @@ fun AppTopBar(
             }
         },
         actions = {
+            if (showEdit) {
+                IconButton(onClick = onEditClick) {
+                    Icon(
+                        Icons.Default.Edit,
+                        contentDescription = "Edit",
+                        tint = MaterialTheme.colorScheme.secondary
+                    )
+                }
+            }
             if (showMenuIcon) {
                 IconButton(onClick = onMenuClick) {
                     Icon(
-                        Icons.Default.Menu,
+                        Icons.Default.MoreVert,
                         contentDescription = "Menu",
                         tint = MaterialTheme.colorScheme.secondary
                     )
@@ -89,7 +103,8 @@ fun AppBottomBar(
     destinations: List<AppDestination>,
     selectedDestination: AppDestination?,
     onNavigate: (AppDestination) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    unreadCount: Int = 0
 ) {
     NavigationBar(
         containerColor = MaterialTheme.colorScheme.background,
@@ -102,10 +117,20 @@ fun AppBottomBar(
                 selected = selected,
                 onClick = { onNavigate(destination) },
                 icon = {
-                    Icon(
-                        imageVector = if (selected) destination.selectedIcon else destination.unselectedIcon,
-                        contentDescription = destination.contentDescription
-                    )
+                    BadgedBox(
+                        badge = {
+                            if (destination == AppDestination.NOTIFICATIONS && unreadCount > 0) {
+                                Badge {
+                                    Text(text = if (unreadCount > 99) "99+" else unreadCount.toString())
+                                }
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = if (selected) destination.selectedIcon else destination.unselectedIcon,
+                            contentDescription = destination.contentDescription
+                        )
+                    }
                 },
                 label = {
                     Text(
@@ -130,6 +155,7 @@ fun ProfileDrawerContent(
     onMenuClick: () -> Unit,
     onManageProfile: () -> Unit,
     onReviews: () -> Unit,
+    canChangePassword: Boolean,
     onChangePassword: () -> Unit,
     onLogout: () -> Unit
 ) {
@@ -154,7 +180,7 @@ fun ProfileDrawerContent(
                 onClick = onMenuClick,
                 icon = {
                     Icon(
-                        Icons.Default.Menu,
+                        Icons.Default.MoreVert,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary
                     )
@@ -188,19 +214,22 @@ fun ProfileDrawerContent(
                 },
                 colors = NavigationDrawerItemDefaults.colors(unselectedContainerColor = Color.Transparent)
             )
-            NavigationDrawerItem(
-                label = { Text("Change Password", color = MaterialTheme.colorScheme.primary) },
-                selected = false,
-                onClick = onChangePassword,
-                icon = {
-                    Icon(
-                        Icons.Default.Lock,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                },
-                colors = NavigationDrawerItemDefaults.colors(unselectedContainerColor = Color.Transparent)
-            )
+            
+            if (canChangePassword) {
+                NavigationDrawerItem(
+                    label = { Text("Change Password", color = MaterialTheme.colorScheme.primary) },
+                    selected = false,
+                    onClick = onChangePassword,
+                    icon = {
+                        Icon(
+                            Icons.Default.Lock,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    },
+                    colors = NavigationDrawerItemDefaults.colors(unselectedContainerColor = Color.Transparent)
+                )
+            }
 
             Spacer(modifier = Modifier.weight(1f))
 

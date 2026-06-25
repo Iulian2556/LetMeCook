@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Image
@@ -37,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.letmecook.ui.components.editComponents.CustomSlider
 import com.example.letmecook.ui.theme.LetMeCookTheme
+import com.example.letmecook.ui.theme.SuperLightGrey
+import com.example.letmecook.ui.theme.White
 
 
 /*
@@ -51,8 +56,8 @@ fun SetImageSection(
         modifier = Modifier
             .fillMaxWidth()
             .height(200.dp)
-            .clip(RoundedCornerShape(12.dp)) // Assicura che l'immagine non esca dai bordi
-            .background(MaterialTheme.colorScheme.tertiaryContainer)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer)
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.primary,
@@ -62,22 +67,20 @@ fun SetImageSection(
         contentAlignment = Alignment.Center
     ) {
         if (imageUri.isBlank()) {
-            // Stato VUOTO: Mostra l'icona e il testo
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(
                     imageVector = Icons.Outlined.Image,
                     contentDescription = "Add Image icon",
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(48.dp)
+                    modifier = Modifier.size(32.dp)
                 )
                 Text(
                     text = "+ Add image",
                     color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelMedium
                 )
             }
         } else {
-            // Stato PIENO: Mostra l'immagine usando Coil
             AsyncImage(
                 model = imageUri,
                 contentDescription = "Recipe Image",
@@ -107,12 +110,10 @@ fun PreparationTimeSlider(
                 steps = 23,
                 modifier = Modifier.weight(1f)
             )
-            // due time box per indicare l'ora e i minuti selezionati tramite lo slider
             TimeBox(value = totalMinutes / 60, label = "h")
             TimeBox(value = totalMinutes % 60, label = "m")
         }
 
-        // Visualizzazione errore se il tempo è 0 ed è stato comunque cliccato post recipe
         if (errorMessage != null) {
             Text(
                 text = errorMessage,
@@ -145,35 +146,6 @@ fun TimeBox(value: Int, label: String) {
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun StoringOptionButtonPreview() {
-    var isFreezerSelected by remember { mutableStateOf(false) }
-    var isFridgeSelected by remember { mutableStateOf(true) }
-
-    LetMeCookTheme {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text("Seleziona opzioni di conservazione:", style = MaterialTheme.typography.labelLarge)
-
-            Row(modifier = Modifier.fillMaxWidth()) {
-                StoringOptionButton(
-                    text = "Freezer",
-                    isSelected = isFreezerSelected,
-                    onClick = { isFreezerSelected = !isFreezerSelected }
-                )
-                StoringOptionButton(
-                    text = "Fridge",
-                    isSelected = isFridgeSelected,
-                    onClick = { isFridgeSelected = !isFridgeSelected }
-                )
-            }
-        }
-    }
-}
-
 @Composable
 fun StoringOptionButton(
     text: String,
@@ -183,13 +155,13 @@ fun StoringOptionButton(
     Box(
         modifier = Modifier
             .padding(4.dp)
-            .width(135.dp)
+            .widthIn(min = 135.dp)
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
                 shape = RoundedCornerShape(8.dp)
             )
-            .clickable { onClick() } // intera box clickable
+            .clickable { onClick() }
             .padding(horizontal = 8.dp, vertical = 4.dp),
         contentAlignment = Alignment.CenterStart
     ) {
@@ -202,7 +174,7 @@ fun StoringOptionButton(
                 colors = CheckboxDefaults.colors(
                     checkedColor = MaterialTheme.colorScheme.primary,
                     uncheckedColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                    checkmarkColor = Color.White
+                    checkmarkColor = White
                 )
             )
 
@@ -210,7 +182,8 @@ fun StoringOptionButton(
                 text = text,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 4.dp)
+                modifier = Modifier.padding(start = 4.dp),
+                maxLines = 1
             )
         }
     }

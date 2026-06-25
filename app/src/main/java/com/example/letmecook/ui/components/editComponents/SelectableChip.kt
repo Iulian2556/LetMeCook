@@ -53,7 +53,7 @@ fun SelectableChip(
             selectedContainerColor = colorScheme.primary,
             selectedLabelColor = SecondaryWhite,
             containerColor = colorScheme.surfaceVariant,
-            labelColor = SecondaryDarkGrey
+            labelColor = colorScheme.secondary.copy(alpha = 0.8f)
         )
     )
 }

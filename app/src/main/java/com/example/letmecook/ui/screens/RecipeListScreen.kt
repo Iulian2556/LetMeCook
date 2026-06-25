@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,11 +29,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,19 +42,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.letmecook.data.ActiveFilter
 import com.example.letmecook.data.SortOrder
 import com.example.letmecook.data.recipe.Recipe
-import com.example.letmecook.data.toTimeLabel
 import com.example.letmecook.ui.components.common.EmptyMessage
 import com.example.letmecook.ui.components.filterComponents.CustomizableSearchBar
 import com.example.letmecook.ui.components.filterComponents.FilterChipGroup
 import com.example.letmecook.ui.components.filterComponents.OptionPicker
 import com.example.letmecook.ui.components.recipeComponents.RecipeCard
+import com.example.letmecook.ui.theme.StarYellow
+import com.example.letmecook.utilities.toTimeLabel
 import com.example.letmecook.viewmodel.RecipeListVM
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,11 +64,11 @@ fun RecipeListScreen(
     onRecipeClick: (Recipe) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val recipes by viewModel.recipes.collectAsState()
+    val recipes by viewModel.recipes.collectAsStateWithLifecycle()
     val query by viewModel.searchQuery.collectAsStateWithLifecycle()
 
-    val filterState by viewModel.filterState.collectAsState()
-    val sortOrder by viewModel.sortOrder.collectAsState()
+    val activeFilters by viewModel.activeFilters.collectAsStateWithLifecycle()
+    val sortOrder by viewModel.sortOrder.collectAsStateWithLifecycle()
 
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -75,7 +77,7 @@ fun RecipeListScreen(
 
     val gridState = rememberLazyGridState()
 
-    LaunchedEffect(sortOrder, query, filterState) {
+    LaunchedEffect(sortOrder, query, activeFilters) {
         gridState.scrollToItem(0)
     }
 
@@ -86,19 +88,29 @@ fun RecipeListScreen(
         ) {
             CircularProgressIndicator()
         }
-    } else if (showFilterScreen) {
-        FilterScreen(
-            viewModel = viewModel,
-            onClose = { showFilterScreen = false },
-            onShowResults = { showFilterScreen = false },
-            modifier = modifier
-        )
     } else {
         val currentRecipes = recipes!!
         Box(modifier = modifier.fillMaxSize()) {
+            if (showFilterScreen) {
+                ModalBottomSheet(
+                    onDismissRequest = { showFilterScreen = false },
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    dragHandle = null,
+                    containerColor = MaterialTheme.colorScheme.surface,
+                ) {
+                    Box(modifier = Modifier.fillMaxHeight(0.80f)) {
+                        FilterScreen(
+                            viewModel = viewModel,
+                            onClose = { showFilterScreen = false },
+                            onShowResults = { showFilterScreen = false }
+                        )
+                    }
+                }
+            }
+
             // Track expanded state of search bar
             var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
-            val activeFilters = remember(filterState) { filterState.toActiveFiltersList() }
+            val activeFilters = remember(activeFilters) { activeFilters.toActiveFiltersList() }
 
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -199,7 +211,7 @@ fun RecipeListScreen(
                                             Icon(
                                                 imageVector = Icons.Default.Star,
                                                 contentDescription = null,
-                                                tint = Color(0xFFFFB800),
+                                                tint = StarYellow,
                                                 modifier = Modifier.size(16.dp)
                                             )
                                         }
@@ -212,16 +224,16 @@ fun RecipeListScreen(
                                         )
                                     }
 
-                                    is ActiveFilter.Culture -> {
+                                    is ActiveFilter.CultureFilter -> {
                                         Text(
-                                            filter.culture,
+                                            filter.culture.name,
                                             style = MaterialTheme.typography.labelMedium
                                         )
                                     }
 
-                                    is ActiveFilter.Dietary -> {
+                                    is ActiveFilter.DietaryRestrictionFilter -> {
                                         Text(
-                                            filter.diet,
+                                            filter.diet.name,
                                             style = MaterialTheme.typography.labelMedium
                                         )
                                     }
@@ -240,9 +252,9 @@ fun RecipeListScreen(
                                         )
                                     }
 
-                                    is ActiveFilter.Storing -> {
+                                    is ActiveFilter.StoringOptionFilter -> {
                                         Text(
-                                            filter.storingOpt.uiLabel,
+                                            filter.storingOpt.name,
                                             style = MaterialTheme.typography.labelMedium
                                         )
                                     }
@@ -260,21 +272,21 @@ fun RecipeListScreen(
 
                                     is ActiveFilter.ToggleAllergies -> {
                                         Text(
-                                            filter.allergy,
+                                            filter.allergy.name,
                                             style = MaterialTheme.typography.labelMedium
                                         )
                                     }
 
                                     is ActiveFilter.ToggleIngredients -> {
                                         Text(
-                                            filter.ingredient,
+                                            filter.ingredient.name,
                                             style = MaterialTheme.typography.labelMedium
                                         )
                                     }
 
-                                    is ActiveFilter.Type -> {
+                                    is ActiveFilter.TypeFilter -> {
                                         Text(
-                                            filter.type,
+                                            filter.type.name,
                                             style = MaterialTheme.typography.labelMedium
                                         )
                                     }

@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.example.letmecook.ui.theme.White
 
 @Composable
 fun CustomDialog(
@@ -50,7 +51,7 @@ fun CustomDialog(
                     onClick = onDiscard,
                     modifier = Modifier.weight(1f),
                     widthFraction = 1f,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
                     contentColor = MaterialTheme.colorScheme.primary
                 )
                 CustomButton(

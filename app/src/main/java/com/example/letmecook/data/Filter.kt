@@ -1,77 +1,65 @@
 package com.example.letmecook.data
 
+import com.example.letmecook.data.preferenceOptions.Culture
+import com.example.letmecook.data.preferenceOptions.DietaryRestriction
+import com.example.letmecook.data.preferenceOptions.Ingredient
+import com.example.letmecook.data.preferenceOptions.StoringOption
+import com.example.letmecook.data.preferenceOptions.Type
 import com.example.letmecook.data.recipe.Recipe
-import java.util.SortedSet
 
 val DEF_TIME_RANGE: ClosedFloatingPointRange<Float> = 0f..360f
 const val DEF_SERVING: Int = 1
 
-data class FilterState(
+data class Filters(
     val costRanges: Set<Recipe.CostLevel> = emptySet(),
     val difficulties: Set<Recipe.DifficultyLevel> = emptySet(),
-    val storingOptions: Set<Recipe.StoringOption> = emptySet(),
-
-    val timeRange: ClosedFloatingPointRange<Float> = 0f..360f,
+    val timeRange: ClosedFloatingPointRange<Float> = DEF_TIME_RANGE,
     val stars: Set<Int> = emptySet(),
-    val servings: Int = 1,
-
-    val preferences: PreferenceState = PreferenceState()
+    val servings: Int = DEF_SERVING,
+    val ingredients: Set<Ingredient> = emptySet(),
+    val types: Set<Type> = emptySet(),
+    val cultures: Set<Culture> = emptySet(),
+    val dietaryRestrictions: Set<DietaryRestriction> = emptySet(),
+    val storingOptions: Set<StoringOption> = emptySet(),
+    val allergies: Set<Ingredient> = emptySet(),
+    val ingredientSearchText: String = "",
+    val allergySearchText: String = "",
 ) {
-    val allowedDifficultyInts: Set<Int> = difficulties.map { it.dbValue }.toSet()
-    val allowedCostInts: Set<Int> = costRanges.map { it.dbValue }.toSet()
-    val allowedStoringInts: Set<Int> = storingOptions.map { it.dbValue }.toSet()
-
-    fun toActiveFiltersList(
-        defaultTimeRange: ClosedFloatingPointRange<Float> = DEF_TIME_RANGE,
-        defaultServings: Int = DEF_SERVING,
-    ): List<ActiveFilter> {
-        val filters = mutableListOf<ActiveFilter>()
-
-        costRanges.forEach { filters.add(ActiveFilter.Cost(it)) }
-        difficulties.forEach { filters.add(ActiveFilter.Difficulty(it)) }
-        preferences.dietaryRestrictions.forEach { filters.add(ActiveFilter.Dietary(it)) }
-        preferences.types.forEach { filters.add(ActiveFilter.Type(it)) }
-        preferences.cultures.forEach { filters.add(ActiveFilter.Culture(it)) }
-        storingOptions.forEach { filters.add(ActiveFilter.Storing(it)) }
-
-        if (timeRange != defaultTimeRange) filters.add(ActiveFilter.Time(timeRange))
-        stars.forEach { filters.add(ActiveFilter.Stars(it)) }
-        if (servings != defaultServings) filters.add(ActiveFilter.Servings(servings))
-
-        preferences.ingredients.forEach { filters.add(ActiveFilter.ToggleIngredients(it)) }
-        preferences.allergies.forEach { filters.add(ActiveFilter.ToggleAllergies(it)) }
-
-        return filters
+    fun toActiveFiltersList(): List<ActiveFilter> {
+        val activeFilters = mutableListOf<ActiveFilter>()
+        costRanges.forEach { activeFilters.add(ActiveFilter.Cost(it)) }
+        difficulties.forEach { activeFilters.add(ActiveFilter.Difficulty(it)) }
+        if (timeRange != DEF_TIME_RANGE) {
+            activeFilters.add(ActiveFilter.Time(timeRange))
+        }
+        stars.forEach { activeFilters.add(ActiveFilter.Stars(it)) }
+        if (servings != DEF_SERVING) {
+            activeFilters.add(ActiveFilter.Servings(servings))
+        }
+        ingredients.forEach { activeFilters.add(ActiveFilter.ToggleIngredients(it)) }
+        types.forEach { activeFilters.add(ActiveFilter.TypeFilter(it)) }
+        cultures.forEach { activeFilters.add(ActiveFilter.CultureFilter(it)) }
+        dietaryRestrictions.forEach { activeFilters.add(ActiveFilter.DietaryRestrictionFilter(it)) }
+        storingOptions.forEach { activeFilters.add(ActiveFilter.StoringOptionFilter(it)) }
+        allergies.forEach { activeFilters.add(ActiveFilter.ToggleAllergies(it)) }
+        return activeFilters
     }
 }
-
-data class FilterOptions(
-    val costRanges: Set<Recipe.CostLevel> = Recipe.CostLevel.entries.toSet(),
-    val difficulties: Set<Recipe.DifficultyLevel> = Recipe.DifficultyLevel.entries.toSet(),
-    val storingOptions: Set<Recipe.StoringOption> = Recipe.StoringOption.entries.toSet(),
-
-    val timeRange: ClosedFloatingPointRange<Float> = DEF_TIME_RANGE,
-    val stars: Set<Int> = (1..5).toSet(),
-    val servings: Int = DEF_SERVING,
-
-    val preferenceOptions: PreferenceOptions = PreferenceOptions(),
-)
 
 sealed class ActiveFilter {
     data class Cost(val value: Recipe.CostLevel) : ActiveFilter()
     data class Difficulty(val level: Recipe.DifficultyLevel) : ActiveFilter()
-    data class Dietary(val diet: String) : ActiveFilter()
-    data class Type(val type: String) : ActiveFilter()
-    data class Culture(val culture: String) : ActiveFilter()
-    data class Storing(val storingOpt: Recipe.StoringOption) : ActiveFilter()
-
     data class Time(val range: ClosedFloatingPointRange<Float>) : ActiveFilter()
     data class Stars(val count: Int) : ActiveFilter()
     data class Servings(val servings: Int) : ActiveFilter()
 
-    data class ToggleIngredients(val ingredient: String) : ActiveFilter()
+    data class DietaryRestrictionFilter(val diet: DietaryRestriction) : ActiveFilter()
+    data class TypeFilter(val type: Type) : ActiveFilter()
+    data class CultureFilter(val culture: Culture) : ActiveFilter()
+    data class StoringOptionFilter(val storingOpt: StoringOption) : ActiveFilter()
+    data class ToggleIngredients(val ingredient: Ingredient) : ActiveFilter()
     data class SearchIngredients(val text: String) : ActiveFilter()
-    data class ToggleAllergies(val allergy: String) : ActiveFilter()
+    data class ToggleAllergies(val allergy: Ingredient) : ActiveFilter()
     data class SearchAllergies(val text: String) : ActiveFilter()
 
     object ResetTime : ActiveFilter()
@@ -87,25 +75,4 @@ enum class SortOrder(val uiLabel: String) {
     TIME_FASTEST("Time (Fastest)"),
     PRICE_CHEAPEST("Price (Cheapest)"),
     PRICE_HIGHEST("Price (Highest)")
-}
-
-// A generic helper function to handle the toggle logic with sets
-fun <T : Comparable<T>> Iterable<T>.toggle(item: T): SortedSet<T> {
-    return this.toSortedSet().apply {
-        // NOTE: the add returns true if item was added, returns false if the item is already in the set
-        if (!add(item)) {
-            remove(item)
-        }
-    }
-}
-
-fun Float.toTimeLabel(): String {
-    val totalMinutes = this.toInt()
-    val hours = totalMinutes / 60
-    val minutes = totalMinutes % 60
-    return when {
-        hours > 0 && minutes > 0 -> "$hours h $minutes min"
-        hours > 0 -> "$hours h"
-        else -> "$minutes min"
-    }
 }

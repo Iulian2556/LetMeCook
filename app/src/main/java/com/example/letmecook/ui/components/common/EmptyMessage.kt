@@ -38,7 +38,7 @@ fun EmptyMessage(
         )
         Text(
             text = text,
-            style = Typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+            style = Typography.labelSmall,
             color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f),
             textAlign = TextAlign.Center
         )

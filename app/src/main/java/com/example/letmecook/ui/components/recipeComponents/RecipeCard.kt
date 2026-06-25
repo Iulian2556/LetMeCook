@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.ShoppingCart
@@ -34,11 +35,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import coil3.compose.SubcomposeAsyncImage
 import com.example.letmecook.data.recipe.CompactRecipe
 import com.example.letmecook.data.recipe.Recipe
-import com.example.letmecook.ui.profile.ProfilePic
+import com.example.letmecook.ui.components.profileComponents.ProfilePic
 import com.example.letmecook.ui.theme.StarGrey
 import com.example.letmecook.ui.theme.StarYellow
+import com.example.letmecook.ui.theme.White
+import com.example.letmecook.utilities.toTimeLabel
 
 @Composable
 fun RecipeCard(
@@ -136,11 +140,40 @@ fun RecipeCardImpl(
                     .background(MaterialTheme.colorScheme.secondaryContainer)
             ) {
                 if (!imageUrl.isNullOrBlank()) {
-                    AsyncImage(
+                    SubcomposeAsyncImage(
                         model = imageUrl,
                         contentDescription = title,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
+                        error = {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Restaurant,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(if (compact) 32.dp else 48.dp),
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.4f)
+                                )
+                            }
+                        },
+                        loading = {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Restaurant,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(if (compact) 32.dp else 48.dp),
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.4f)
+                                )
+                            }
+                        }
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Restaurant,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(if (compact) 32.dp else 48.dp)
+                            .align(Alignment.Center),
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.4f)
                     )
                 }
 
@@ -148,7 +181,7 @@ fun RecipeCardImpl(
                     modifier = Modifier
                         .padding(avatarPadding)
                         .clip(CircleShape)
-                        .border(avatarBorder, Color.White, CircleShape)
+                        .border(avatarBorder, White, CircleShape)
                         .align(Alignment.TopStart),
                     contentAlignment = Alignment.Center
                 ) {
@@ -207,7 +240,7 @@ fun RecipeCardImpl(
                             tint = MaterialTheme.colorScheme.secondary
                         )
                         Text(
-                            text = "$timeMinutes min",
+                            text = timeMinutes.toFloat().toTimeLabel(),
                             style = metaStyle,
                             color = MaterialTheme.colorScheme.secondary
                         )

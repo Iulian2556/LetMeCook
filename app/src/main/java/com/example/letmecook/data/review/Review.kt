@@ -1,11 +1,10 @@
 package com.example.letmecook.data.review
 
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
+import com.google.firebase.firestore.DocumentId
 
-@OptIn(ExperimentalUuidApi::class)
 data class Review(
-    val id: String = Uuid.random().toString(),
+    @DocumentId
+    val id: String = "",
     val recipeId: String = "",
     val userId: String = "",
     val userName: String = "",

@@ -1,35 +1,87 @@
 package com.example.letmecook.data.tip
 
+import com.example.letmecook.data.CustomException
+import com.example.letmecook.domain.Collections
 import com.example.letmecook.domain.TipsRepository
-import io.paperdb.Paper
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
-class TipRepositoryImpl : TipsRepository {
+import kotlinx.coroutines.tasks.await
 
-    private val tipBook = Paper.book("tips")
+class TipRepositoryImpl(
+    private val firestore: FirebaseFirestore
+) : TipsRepository {
 
-    private val _tip = MutableStateFlow(loadTipsFromDb())
-    val tips = _tip.asStateFlow()
+    private val tipCollection = firestore.collection(Collections.TIPS)
 
-    private fun loadTipsFromDb(): List<Tip> {
-        val keys = tipBook.allKeys
-        return keys.mapNotNull { key -> tipBook.read<Tip>(key) }
+    override fun getTipsByRecipeId(recipeId: String): Flow<Result<List<Tip>>> {
+        return tipCollection
+            .whereEqualTo("recipeId", recipeId)
+            .snapshots()
+            .map { snapshot ->
+                Result.success(snapshot.toObjects(Tip::class.java))
+            }
+            .catch { e ->
+                emit(Result.failure(CustomException("At the moment is not possible to load the tips")))
+            }
     }
 
-    override fun getTipsByRecipeId(recipeId: String): Flow<List<Tip>> {
-        return tips.map { list ->
-            list.filter { it.recipeId == recipeId }
+    override suspend fun addTip(tip: Tip): Result<Unit> {
+        return try {
+            val document = if (tip.id.isEmpty()) {
+                tipCollection.document()
+            } else {
+                tipCollection.document(tip.id)
+            }
+            val tipWithId = tip.copy(id = document.id)
+            document.set(tipWithId).await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(CustomException("Something went wrong adding the tip, please try again"))
         }
     }
 
-    override suspend fun addTip(tip: Tip) {
-        tipBook.write(tip.id, tip)
-        _tip.update { currentList ->
-            currentList + tip
+    override suspend fun updateUserInfo(
+        userId: String,
+        nickname: String,
+        firstName: String,
+        lastName: String,
+        profilePicUrl: String
+    ): Result<Unit> {
+        return try {
+            val userTips = tipCollection
+                .whereEqualTo("userId", userId)
+                .get()
+                .await()
+
+            val batch = firestore.batch()
+            var hasUpdates = false
+
+            for (doc in userTips) {
+                batch.update(
+                    doc.reference,
+                    mapOf(
+                        "userName" to nickname,
+                        "firstName" to firstName,
+                        "lastName" to lastName,
+                        "userAvatar" to profilePicUrl
+                    )
+                )
+                hasUpdates = true
+            }
+
+            if (hasUpdates) {
+                batch.commit().await()
+            }
+
+            Result.success(Unit)
+
+        } catch (e: Exception) {
+            Result.failure(
+                CustomException("Failed to propagate user info to tips", e)
+            )
         }
     }
-
 }

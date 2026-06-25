@@ -1,14 +1,24 @@
 package com.example.letmecook.ui.screens
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Comment
-import androidx.compose.material3.*
+import androidx.compose.material.icons.outlined.AddCircleOutline
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,16 +26,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.letmecook.ui.components.common.EmptyMessage
-import com.example.letmecook.ui.components.recipedetails.ReviewCard
 import androidx.compose.ui.window.Dialog
-import com.example.letmecook.SessionManager
-import com.example.letmecook.viewmodel.ReviewsVM
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.letmecook.data.auth.AuthState
+import com.example.letmecook.ui.components.common.CustomIconButton
+import com.example.letmecook.ui.components.common.EmptyMessage
 import com.example.letmecook.ui.components.common.GuestDialog
-import com.example.letmecook.ui.components.recipedetails.AddReviewCard
+import com.example.letmecook.ui.components.common.ImagePickerBottomSheet
+import com.example.letmecook.ui.components.recipeDetailsComponents.AddReviewCard
+import com.example.letmecook.ui.components.recipeDetailsComponents.ReviewCard
+import com.example.letmecook.utilities.UiEvent
+import com.example.letmecook.viewmodel.ReviewsVM
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -33,60 +44,44 @@ fun AllReviewsScreen(
     viewModel: ReviewsVM,
     isOwner: Boolean,
     onUserClick: (String) -> Unit,
-    onPostReviewSuccess: () -> Unit,
     onGalleryClick: () -> Unit,
     onCameraClick: () -> Unit,
+    onShowSnackbar: (String, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val reviews by viewModel.reviews.collectAsState()
-    val reviewForm by viewModel.reviewForm.collectAsState()
-    val userHasReviewed by viewModel.userHasReviewed.collectAsState()
-    var showGuestDialog by remember { mutableStateOf(false) }
-    var showBottomSheet by remember { mutableStateOf(false) }
-    if (showBottomSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showBottomSheet = false },
-            scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 32.dp)
-            ) {
-                Text(
-                    text = "Update Review Picture",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(16.dp)
-                )
-                ListItem(
-                    headlineContent = { Text("Select from Gallery") },
-                    leadingContent = { Icon(Icons.Default.PhotoLibrary, null) },
-                    modifier = Modifier.clickable {
-                        showBottomSheet = false
-                        onGalleryClick()
-                    }
-                )
-                ListItem(
-                    headlineContent = { Text("Take a Picture") },
-                    leadingContent = { Icon(Icons.Default.CameraAlt, null) },
-                    modifier = Modifier.clickable {
-                        showBottomSheet = false
-                        onCameraClick()
-                    }
-                )
-                if (reviewForm.imageUrl != null) {
-                    ListItem(
-                        headlineContent = { Text("Remove Picture", color = MaterialTheme.colorScheme.error) },
-                        leadingContent = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
-                        modifier = Modifier.clickable {
-                            showBottomSheet = false
-                            viewModel.onImageChanged(null)
-                        }
-                    )
+    LaunchedEffect(Unit) {
+        viewModel.uiEvents.collect { event ->
+            when (event) {
+                is UiEvent.ShowSnackbarInfo -> onShowSnackbar(event.message, "0")
+                is UiEvent.ShowSnackbarSuccess -> {
+                    onShowSnackbar(event.message, "1")
                 }
+
+                is UiEvent.ShowSnackbarWarning -> onShowSnackbar(event.message, "2")
+                is UiEvent.ShowSnackbarError -> onShowSnackbar(event.message, "3")
             }
         }
     }
+
+    val reviews by viewModel.reviews.collectAsStateWithLifecycle()
+    val reviewForm by viewModel.reviewForm.collectAsStateWithLifecycle()
+    val userHasReviewed by viewModel.userHasReviewed.collectAsStateWithLifecycle()
+    val currentUserState by viewModel.currentUserState.collectAsStateWithLifecycle()
+
+    var showGuestDialog by remember { mutableStateOf(false) }
+    var showBottomSheet by remember { mutableStateOf(false) }
+    if (showBottomSheet) {
+        ImagePickerBottomSheet(
+            onDismiss = { showBottomSheet = false },
+            onTakePhoto = onCameraClick,
+            onChooseFromGallery = onGalleryClick,
+            onRemovePhoto = if (reviewForm.imageUrl != null) {
+                { viewModel.onImageChanged(null) }
+            } else null,
+            title = "Update Review Picture"
+        )
+    }
+
     Column(modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
@@ -102,17 +97,18 @@ fun AllReviewsScreen(
             )
 
             if (!isOwner && !userHasReviewed){
-                Text(
-                    text = "+ Add a review",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.clickable {
-                        if (SessionManager.currentUserId != null) {
+                CustomIconButton(
+                    onClick = {
+                        if (currentUserState is AuthState.Authenticated) {
                             viewModel.onShowReviewForm(true)
                         } else {
                             showGuestDialog = true
                         }
-                    }
+                    },
+                    text = "Add a review",
+                    imageVector = Icons.Outlined.AddCircleOutline,
+                    iconSize = 20.dp,
+                    layout = 1,
                 )
             }
 
@@ -165,7 +161,7 @@ fun AllReviewsScreen(
                 onCommentChange = viewModel::onCommentChanged,
                 onImageClick = { showBottomSheet = true },
                 onPostReview = {
-                    viewModel.postReview(onSuccess = onPostReviewSuccess)
+                    viewModel.postReview()
                 },
                 onCancel = { viewModel.onShowReviewForm(false) }
             )

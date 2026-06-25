@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,7 +31,8 @@ import com.example.letmecook.ui.components.editComponents.LabeledDropDown
 import com.example.letmecook.ui.components.editComponents.LabeledTextField
 import com.example.letmecook.ui.components.editComponents.ProfileImageEditor
 import com.example.letmecook.ui.components.editComponents.SearchableAddGroup
-import com.example.letmecook.ui.profile.EditUserProfileVM
+import com.example.letmecook.utilities.UiEvent
+import com.example.letmecook.viewmodel.EditUserProfileVM
 
 @Composable
 fun EditProfileScreen(
@@ -38,10 +40,34 @@ fun EditProfileScreen(
     modifier: Modifier = Modifier,
     onGalleryClick: () -> Unit,
     onCameraClick: () -> Unit,
-    onSaveChanges: () -> Unit,
+    onShowSnackbar: (String, String) -> Unit,
     onBack: () -> Unit
 ) {
-    val profileUiState by vm.profileUiState.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        vm.uiEvents.collect { event ->
+            when (event) {
+                is UiEvent.ShowSnackbarInfo -> {
+                    onShowSnackbar(event.message, "0")
+                }
+                is UiEvent.ShowSnackbarSuccess -> {
+                    onShowSnackbar(event.message, "1")
+                    onBack()
+                }
+                is UiEvent.ShowSnackbarWarning -> {
+                    onShowSnackbar(event.message, "2")
+                }
+                is UiEvent.ShowSnackbarError -> {
+                    onShowSnackbar(event.message, "3")
+                }
+            }
+        }
+    }
+
+
+    val userProfile by vm.userProfile.collectAsStateWithLifecycle()
+    val user = userProfile ?: return
+    val isRegistering by vm.isRegistering.collectAsStateWithLifecycle()
+    val isSaving by vm.isSaving.collectAsStateWithLifecycle()
     val personalInformations: @Composable () -> Unit = { PresonalInformations(vm) }
     val preferencesSection: @Composable () -> Unit = { Preferences(vm) }
 
@@ -79,9 +105,9 @@ fun EditProfileScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             ProfileImageEditor(
-                imageUri = profileUiState.profilePicUrl,
-                firstName = profileUiState.firstName,
-                lastName = profileUiState.lastName,
+                imageUri = user.profilePicUrl,
+                firstName = user.firstName,
+                lastName = user.lastName,
                 onGalleryClick = onGalleryClick,
                 onCameraClick = onCameraClick,
                 onRemoveClick = { vm.removePhoto() }
@@ -93,12 +119,12 @@ fun EditProfileScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "Your Profile",
+                    text = if (isRegistering) "Welcome to LetMeCook!" else "Your Profile",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "Something new? Update your profile here",
+                    text = if (isRegistering) "Let's set up your profile to get started" else "Something new? Update your profile here",
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.secondary
                 )
@@ -136,7 +162,11 @@ fun EditProfileScreen(
                 }
             }
 
-            CustomButton(text = "Save", onClick = onSaveChanges)
+            CustomButton(
+                text = if (isSaving) "Saving..." else (if (isRegistering) "Complete Setup" else "Save"),
+                onClick = { vm.saveChanges() },
+                enabled = !isSaving
+            )
         }
     }
 }
@@ -149,35 +179,34 @@ fun PresonalInformations(
     maxLengthNickname: Int = 30,
     maxLengthBio: Int = 150
 ) {
-    val profileUiState by vm.profileUiState.collectAsStateWithLifecycle()
+    val userProfile by vm.userProfile.collectAsStateWithLifecycle()
+
+    val profile = userProfile ?: return
 
     Column {
         LabeledTextField(
             label = "Name",
-            text = profileUiState.firstName,
+            text = profile.firstName,
             onTextChange = vm::setFirstName,
-            errorMessage = vm.validation.nameError,
             maxLength = maxLengthName
         )
         LabeledTextField(
             label = "Surname",
-            text = profileUiState.lastName,
+            text = profile.lastName,
             onTextChange = vm::setLastName,
-            errorMessage = vm.validation.surnameError,
             maxLength = maxLengthSurname
         )
         LabeledTextField(
             label = "Nickname",
-            text = profileUiState.nickname,
+            text = profile.nickname,
             onTextChange = vm::setNickname,
-            errorMessage = vm.validation.nicknameError,
             maxLength = maxLengthNickname,
         )
     }
 
     LabeledDropDown(
         label = "Cooking Role",
-        selectedItem = profileUiState.cookingRole,
+        selectedItem = profile.cookingRole,
         options = CookingRole.entries.map { it.displayName },
         itemLabel = { it },
         onItemSelected = { selected ->
@@ -188,9 +217,8 @@ fun PresonalInformations(
 
     LabeledTextField(
         label = "Bio",
-        text = profileUiState.bio,
+        text = profile.bio,
         onTextChange = vm::setBio,
-        errorMessage = vm.validation.bioError,
         singleLine = false,
         maxLength = maxLengthBio,
         placeholderText = "E.g. I'm private cook, love your job and you'll never work a day"
@@ -199,21 +227,22 @@ fun PresonalInformations(
 
 @Composable
 fun Preferences(vm: EditUserProfileVM) {
-    val profileUiState by vm.profileUiState.collectAsStateWithLifecycle()
+    val userProfile by vm.userProfile.collectAsStateWithLifecycle()
     val options by vm.preferenceOptions.collectAsStateWithLifecycle()
-    val state = profileUiState.preferences
 
     val searchFavoriteText by vm.searchFavorite.collectAsStateWithLifecycle()
     val searchAllergyText by vm.searchAllergies.collectAsStateWithLifecycle()
 
+    val profile = userProfile ?: return
+
     ChipSelectionGroup(
         title = "Dietary Restrictions (max 2)",
         items = options.dietaryRestrictions,
-        selectedItems = state.dietaryRestrictions,
-        onItemToggle = { vm.toggleDietary(it) },
-        itemContent = { name ->
+        selectedItems = profile.dietaryRestrictions.toSet(),
+        onItemToggle = { item -> vm.toggleDietary(item) },
+        itemContent = { item ->
             Text(
-                text = name,
+                text = item.name,
                 style = MaterialTheme.typography.labelMedium
             )
         }
@@ -221,11 +250,11 @@ fun Preferences(vm: EditUserProfileVM) {
     ChipSelectionGroup(
         title = "Type (max 2)",
         items = options.types,
-        selectedItems = state.types,
-        onItemToggle = { vm.toggleType(it) },
-        itemContent = { name ->
+        selectedItems = profile.types.toSet(),
+        onItemToggle = { item -> vm.toggleType(item) },
+        itemContent = { item ->
             Text(
-                text = name,
+                text = item.name,
                 style = MaterialTheme.typography.labelMedium
             )
         }
@@ -233,11 +262,11 @@ fun Preferences(vm: EditUserProfileVM) {
     ChipSelectionGroup(
         title = "Favourite Cuisine (max 1)",
         items = options.cultures,
-        selectedItems = state.cultures,
-        onItemToggle = { vm.toggleCulture(it) },
-        itemContent = { name ->
+        selectedItems = if (profile.favoriteCuisine?.name?.isNotBlank() == true) setOf(profile.favoriteCuisine) else emptySet(),
+        onItemToggle = { item -> vm.toggleCulture(item) },
+        itemContent = { item ->
             Text(
-                text = name,
+                text = item.name,
                 style = MaterialTheme.typography.labelMedium
             )
         }
@@ -247,9 +276,9 @@ fun Preferences(vm: EditUserProfileVM) {
         currentSearchText = searchFavoriteText,
         items = options.ingredients,
         suggestedItems = options.suggestedIngredients,
-        selectedItems = state.ingredients,
+        selectedItems = profile.favoriteIngredients.toSet(),
         onSearchTextChange = vm::updateSearchFavorite,
-        onItemToggle = vm::toggleFavoriteIngredient,
+        onItemToggle = { item -> vm.toggleFavoriteIngredient(item) },
         placeholderText = "P.es. Butter",
     )
     SearchableAddGroup(
@@ -257,9 +286,9 @@ fun Preferences(vm: EditUserProfileVM) {
         currentSearchText = searchAllergyText,
         items = options.allergies,
         suggestedItems = options.suggestedAllergies,
-        selectedItems = state.allergies,
+        selectedItems = profile.allergies.toSet(),
         onSearchTextChange = vm::updateSearchAllergies,
-        onItemToggle = vm::toggleAllergy,
+        onItemToggle = { item -> vm.toggleAllergy(item) },
         placeholderText = "P.es. Butter",
     )
 }

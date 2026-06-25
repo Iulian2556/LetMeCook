@@ -23,7 +23,7 @@ import com.example.letmecook.ui.components.recipeComponents.RecipeCard
 @Composable
 fun FavouritesScreen(
     favouriteRecipes: List<CompactRecipe>,
-    onRecipeClick: (String) -> Unit,
+    onRecipeClick: (CompactRecipe) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -59,7 +59,7 @@ fun FavouritesScreen(
                 items(favouriteRecipes) { compactRecipe ->
                     RecipeCard(
                         recipe = compactRecipe,
-                        onClick = { onRecipeClick(compactRecipe.id) },
+                        onClick = { onRecipeClick(compactRecipe) },
                         compact = true
                     )
                 }

@@ -4,9 +4,11 @@ import com.example.letmecook.data.user.User
 import kotlinx.coroutines.flow.Flow
 
 interface UserRepository {
-    fun getUserFlow(userId: String?): Flow<User?>
+    fun getUserFlow(userId: String): Flow<Result<User?>>
 
-    fun getUserById(userId: String?): User?
+    suspend fun getUserById(userId: String): Result<User>
 
-    fun updateUser(user: User)
+    suspend fun updateUser(user: User): Result<Unit>
+
+    suspend fun setUserPic(userId: String, photoUrl: String): Result<String>
 }

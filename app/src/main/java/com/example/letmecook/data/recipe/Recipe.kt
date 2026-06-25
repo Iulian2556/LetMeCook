@@ -1,14 +1,17 @@
 package com.example.letmecook.data.recipe
 
+import com.example.letmecook.data.preferenceOptions.Culture
+import com.example.letmecook.data.preferenceOptions.DietaryRestriction
 import com.example.letmecook.data.review.Review
 import com.example.letmecook.data.tip.Tip
-import com.example.letmecook.data.ingredient.Ingredient
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
+import com.example.letmecook.data.preferenceOptions.Ingredient
+import com.example.letmecook.data.preferenceOptions.StoringOption
+import com.example.letmecook.data.preferenceOptions.Type
+import com.google.firebase.firestore.DocumentId
 
-@OptIn(ExperimentalUuidApi::class)
 data class Recipe(
-    val id: String = Uuid.random().toString(),
+    @DocumentId
+    val id: String = "",
     val title: String = "",
     val author: RecipeAuthor = RecipeAuthor(),
     val originalAuthor: RecipeAuthor? = null,
@@ -17,12 +20,12 @@ data class Recipe(
     val difficulty: Int = -1,
     val costRange: Int = -1,
     val prepMinTime: Int = 0,
-    val servings: Int = 0,
-    val culture: String = "",
-    val dietaryRestrictions: List<String> = emptyList(),
-    val type: String = "",
-    val storingOptions: List<Int> = emptyList(),
-    val allergens: List<String> = emptyList(),
+    val servings: Int = 1,
+    val culture: Culture = Culture(),
+    val dietaryRestrictions: List<DietaryRestriction> = emptyList(),
+    val type: Type = Type(),
+    val storingOptions: List<StoringOption> = emptyList(),
+    val allergens: List<Ingredient> = emptyList(),
     val ingredients: List<Ingredient> = emptyList(),
     val steps: List<String> = emptyList(),
     val lastTips: List<Tip> = emptyList(),
@@ -60,10 +63,5 @@ data class Recipe(
         CHEAP(0, "$"),
         AVERAGE(1, "$$"),
         EXPENSIVE(2, "$$$")
-    }
-
-    enum class StoringOption(val dbValue: Int, val uiLabel: String) {
-        FRIDGE(0, "Fridge"),
-        FREEZER(1, "Freezer")
     }
 }

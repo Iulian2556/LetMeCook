@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.letmecook.ui.theme.Grey
+import com.example.letmecook.ui.theme.LightGrey
 
 @Composable
 fun EditableServingsRow(
@@ -35,7 +37,7 @@ fun EditableServingsRow(
         Icon(
             imageVector = Icons.Default.Person,
             contentDescription = "Servings",
-            tint = Color.Gray,
+            tint = Grey,
             modifier = Modifier.size(24.dp)
         )
 
@@ -45,8 +47,8 @@ fun EditableServingsRow(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFFF0F0F0))
-                .border(1.dp, Color.LightGray, RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .border(1.dp, LightGrey, RoundedCornerShape(8.dp))
         ) {
             IconButton(
                 onClick = { if (servings > 1) onServingsChange(servings - 1) },
@@ -56,7 +58,7 @@ fun EditableServingsRow(
                     imageVector = Icons.Default.Remove,
                     contentDescription = "Decrease",
                     modifier = Modifier.size(18.dp),
-                    tint = if (servings > 1) Color.DarkGray else Color.LightGray
+                    tint = if (servings > 1) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f)
                 )
             }
 
@@ -71,7 +73,7 @@ fun EditableServingsRow(
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
                     ),
-                    color = Color.Black
+                    color = MaterialTheme.colorScheme.secondary
                 )
             }
 
@@ -83,7 +85,7 @@ fun EditableServingsRow(
                     imageVector = Icons.Default.Add,
                     contentDescription = "Increase",
                     modifier = Modifier.size(18.dp),
-                    tint = if (servings < 30) Color.DarkGray else Color.LightGray
+                    tint = if (servings < 30) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f)
                 )
             }
         }

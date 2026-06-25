@@ -21,15 +21,10 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.core.content.ContextCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.compose.rememberNavController
-import com.example.letmecook.data.culture.CultureRepositoryImpl
-import com.example.letmecook.data.dietaryRestiction.DietaryRestrictionRepositoryImpl
-import com.example.letmecook.data.ingredient.IngredientRepositoryImpl
-import com.example.letmecook.data.recipe.RecipeRepositoryImpl
-import com.example.letmecook.data.review.ReviewRepositoryImpl
-import com.example.letmecook.data.tip.TipRepositoryImpl
-import com.example.letmecook.data.type.TypeRepositoryImpl
-import com.example.letmecook.data.user.UserRepositoryImpl
+import com.example.letmecook.data.auth.AuthState
+import com.example.letmecook.domain.AuthRepository
 import com.example.letmecook.navigation.AppNavigation
 import com.example.letmecook.ui.theme.LetMeCookTheme
 import java.text.SimpleDateFormat
@@ -40,21 +35,22 @@ import java.util.concurrent.Executors
 class MainActivity : ComponentActivity() {
     private var imageCapture: ImageCapture? = null
     private lateinit var cameraExecutor: ExecutorService
-
-    private val recipeRepository by lazy { RecipeRepositoryImpl() }
-    private val ingredientRepository by lazy { IngredientRepositoryImpl() }
-    private val userRepository by lazy { UserRepositoryImpl() }
-    private val tipsRepository by lazy { TipRepositoryImpl() }
-    private val reviewsRepository by lazy { ReviewRepositoryImpl() }
-    private val cultureRepository by lazy { CultureRepositoryImpl() }
-    private val typeRepository by lazy { TypeRepositoryImpl() }
-    private val dietaryRestrictionRepository by lazy { DietaryRestrictionRepositoryImpl() }
-
     private var galleryCallback: ((Uri) -> Unit)? = null
+    private var lensFacing = CameraSelector.LENS_FACING_BACK
+
+    private val authRepository: AuthRepository by lazy {
+        (application as LetMeCookApplication).container.authRepository
+    }
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        // Keep the splash screen on-screen until the AuthState is determined
+        splashScreen.setKeepOnScreenCondition {
+            authRepository.authState.value is AuthState.Loading
+        }
 
         cameraExecutor = Executors.newSingleThreadExecutor()
 
@@ -70,17 +66,11 @@ class MainActivity : ComponentActivity() {
 
                 AppNavigation(
                     navController = navController,
-                    recipeRepository = recipeRepository,
-                    ingredientRepository = ingredientRepository,
-                    userRepository = userRepository,
-                    tipsRepository = tipsRepository,
-                    reviewsRepository = reviewsRepository,
-                    cultureRepository = cultureRepository,
-                    typeRepository = typeRepository,
-                    dietaryRestrictionRepository = dietaryRestrictionRepository,
                     onStartCamera = { previewView -> startCamera(previewView) },
+                    onFlipCamera = { previewView -> flipCamera(previewView) },
                     onTakePhoto = { callback -> takePhoto(callback) },
-                    onOpenGallery = { callback -> openGallery(callback) }
+                    onOpenGallery = { callback -> openGallery(callback) },
+                    authRepository = authRepository
                 )
             }
         }
@@ -121,8 +111,10 @@ class MainActivity : ComponentActivity() {
 
             imageCapture = ImageCapture.Builder().build()
 
-            // Select back camera as a default
-            val cameraSelector = CameraSelector.DEFAULT_FRONT_CAMERA
+            // Select camera based on lensFacing state
+            val cameraSelector = CameraSelector.Builder()
+                .requireLensFacing(lensFacing)
+                .build()
 
             try {
                 // Unbind use cases before rebinding
@@ -138,7 +130,15 @@ class MainActivity : ComponentActivity() {
             }
 
         }, ContextCompat.getMainExecutor(this))
+    }
 
+    private fun flipCamera(surfaceProvider: PreviewView) {
+        lensFacing = if (lensFacing == CameraSelector.LENS_FACING_BACK) {
+            CameraSelector.LENS_FACING_FRONT
+        } else {
+            CameraSelector.LENS_FACING_BACK
+        }
+        startCamera(surfaceProvider)
     }
 
     private fun takePhoto(onPhotoSaved: (Uri) -> Unit) {
@@ -153,9 +153,9 @@ class MainActivity : ComponentActivity() {
             put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/CameraX-Image")
         }
 
-        // flip the image horizontally to match the camera preview
+        // flip the image horizontally only if using the front camera
         val metadata = ImageCapture.Metadata().apply {
-            isReversedHorizontal = true
+            isReversedHorizontal = lensFacing == CameraSelector.LENS_FACING_FRONT
         }
 
         // Create output options object which contains file + metadata

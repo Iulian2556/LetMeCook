@@ -22,33 +22,36 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
+import com.example.letmecook.data.preferenceOptions.Ingredient
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SearchableAddGroup(
     title: String,
     currentSearchText: String,
-    items: Set<String>,
-    suggestedItems: Set<String>,
-    selectedItems: Set<String>,
+    items: Set<Ingredient>,
+    suggestedItems: Set<Ingredient>,
+    selectedItems: Set<Ingredient>,
     onSearchTextChange: (String) -> Unit,
-    onItemToggle: (String) -> Unit,
+    onItemToggle: (Ingredient) -> Unit,
     modifier: Modifier = Modifier,
     placeholderText: String? = null,
     maxItemsRow: Int = 3
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val filteredItems = remember(currentSearchText, items, selectedItems) {
+    val selectedIds = remember(selectedItems) { selectedItems.map { it.id }.toSet() }
+
+    val filteredItems = remember(currentSearchText, items, selectedIds) {
         if (currentSearchText.isBlank()) emptyList()
         else {
             val startsWith = items.filter {
-                it !in selectedItems && it.startsWith(currentSearchText, ignoreCase = true)
+                it.id !in selectedIds && it.name.startsWith(currentSearchText, ignoreCase = true)
             }.sorted()
 
             val contains = items.filter {
-                it !in selectedItems &&
-                        it.contains(currentSearchText, ignoreCase = true) &&
-                        !it.startsWith(currentSearchText, ignoreCase = true)
+                it.id !in selectedIds &&
+                        it.name.contains(currentSearchText, ignoreCase = true) &&
+                        !it.name.startsWith(currentSearchText, ignoreCase = true)
             }.sorted()
 
             (startsWith + contains).take(3)
@@ -89,7 +92,7 @@ fun SearchableAddGroup(
                         DropdownMenuItem(
                             text = {
                                 Text(
-                                    text = item,
+                                    text = item.name,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium
                                 )
@@ -117,7 +120,7 @@ fun SearchableAddGroup(
                     SelectableChip(
                         label = {
                             Text(
-                                text = item,
+                                text = item.name,
                                 style = MaterialTheme.typography.labelMedium,
                             )
                         },
@@ -128,7 +131,7 @@ fun SearchableAddGroup(
             }
         }
 
-        val visibleSuggested = suggestedItems.filter { it !in selectedItems }
+        val visibleSuggested = suggestedItems.filter { it.id !in selectedIds }
         if (visibleSuggested.isNotEmpty()) {
             Text(
                 text = "Most common",
@@ -145,7 +148,7 @@ fun SearchableAddGroup(
                     SelectableChip(
                         label = {
                             Text(
-                                text = name,
+                                text = name.name,
                                 style = MaterialTheme.typography.labelMedium,
                             )
                         },

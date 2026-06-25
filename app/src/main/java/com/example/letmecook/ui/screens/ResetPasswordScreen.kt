@@ -12,19 +12,55 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.letmecook.data.AppState
 import com.example.letmecook.ui.components.common.CustomButton
 import com.example.letmecook.ui.components.editComponents.LabeledTextField
 import com.example.letmecook.ui.theme.RedPrimary
+import com.example.letmecook.utilities.UiEvent
+import com.example.letmecook.viewmodel.AuthVM
 
 @Composable
 fun ResetPasswordScreen(
-    onSendEmailClick: () -> Unit,
+    vm: AuthVM,
+    onSendEmailClick: (String) -> Unit,
+    onShowSnackbar: (String, String) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var email by remember { mutableStateOf("") }
+    val uiState by vm.uiState.collectAsState()
+    val isLoading = uiState is AppState.Loading
+
+    LaunchedEffect(Unit) {
+        vm.uiEvents.collect { event ->
+            when (event) {
+                is UiEvent.ShowSnackbarInfo -> {
+                    onShowSnackbar(event.message, "0")
+                }
+                is UiEvent.ShowSnackbarSuccess -> {
+                    onShowSnackbar(event.message, "1")
+                    onBack()
+                }
+                is UiEvent.ShowSnackbarWarning -> {
+                    onShowSnackbar(event.message, "2")
+                }
+                is UiEvent.ShowSnackbarError -> {
+                    onShowSnackbar(event.message, "3")
+                }
+            }
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -52,17 +88,19 @@ fun ResetPasswordScreen(
 
         LabeledTextField(
             label = "Email",
-            text = "",
-            onTextChange = {},
-            placeholderText = "example@bla.com"
+            text = email,
+            onTextChange = { email = it },
+            placeholderText = "example@bla.com",
+            enabled = !isLoading
         )
 
         Spacer(modifier = Modifier.height(20.dp))
 
         CustomButton(
-            text = "Send email",
-            onClick = onSendEmailClick,
+            text = if (isLoading) "Sending..." else "Send email",
+            onClick = { onSendEmailClick(email) },
             modifier = Modifier.fillMaxWidth(),
+            enabled = email.isNotBlank() && !isLoading
         )
     }
 }

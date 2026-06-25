@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.example.letmecook.ui.theme.Red
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,7 +59,12 @@ fun <T> LabeledDropDown(
                 readOnly = true,
                 isError = !errorMessage.isNullOrBlank(),
                 placeholder = {
-                    if (placeholderText != null) Text(placeholderText)
+                    if (placeholderText != null) {
+                        Text(
+                            text = placeholderText,
+                            color = colorScheme.primary.copy(alpha = 0.5f)
+                        )
+                    }
                 },
                 leadingIcon = icon?.let { { Icon(it, contentDescription = null) } },
                 trailingIcon = {
@@ -71,8 +77,8 @@ fun <T> LabeledDropDown(
                     )
                     .fillMaxWidth(),
                 colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(
-                    focusedContainerColor = Color.Red.copy(alpha = 0.1f),
-                    unfocusedContainerColor = Color.Red.copy(alpha = 0.1f),
+                    focusedContainerColor = colorScheme.primary.copy(alpha = 0.1f),
+                    unfocusedContainerColor = colorScheme.primary.copy(alpha = 0.1f),
                     focusedTextColor = colorScheme.primary,
                     unfocusedTextColor = colorScheme.primary,
                     focusedBorderColor = colorScheme.primary,

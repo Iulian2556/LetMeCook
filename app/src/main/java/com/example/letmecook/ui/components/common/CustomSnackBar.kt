@@ -38,7 +38,7 @@ fun CustomSnackBar(
         1 -> SuccessColor.copy(alpha = 0.7f)  // Success
         2 -> WarningColor.copy(alpha = 0.7f)  // Warning
         3 -> ErrorColor.copy(alpha = 0.7f)     // Error
-        else -> Color.Gray.copy(alpha = 0.7f)
+        else -> Grey.copy(alpha = 0.7f)
     }
 
     val icon = when (type) {
@@ -63,14 +63,14 @@ fun CustomSnackBar(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color.White,
+                tint = White,
                 modifier = Modifier.size(24.dp)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = message,
-                color = Color.White,
-                style = MaterialTheme.typography.labelMedium,
+                color = White,
+                style = MaterialTheme.typography.labelSmall,
                 textAlign = TextAlign.Start
             )
         }

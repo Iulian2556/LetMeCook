@@ -68,7 +68,7 @@ val Typography = Typography(
     titleLarge = TextStyle(
         fontFamily = Montserrat,
         fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
+        fontSize = 28.sp,
         lineHeight = 40.sp,
         letterSpacing = 0.sp
     ),
@@ -76,7 +76,7 @@ val Typography = Typography(
     titleMedium = TextStyle(
         fontFamily = Montserrat,
         fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
+        fontSize = 26.sp,
         lineHeight = 36.sp,
         letterSpacing = 0.sp
     ),

@@ -13,32 +13,76 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.example.letmecook.data.AppState
 import com.example.letmecook.ui.components.common.CustomButton
 import com.example.letmecook.ui.components.common.CustomOutlinedButton
 import com.example.letmecook.ui.components.editComponents.LabeledTextField
 import com.example.letmecook.ui.theme.RedPrimary
+import com.example.letmecook.utilities.UiEvent
+import com.example.letmecook.viewmodel.AuthVM
+import com.example.letmecook.viewmodel.LoadingType
 
 @Composable
 fun LoginScreen(
-    onLoginClick: () -> Unit,
+    vm: AuthVM,
+    onLoginClick: (String, String) -> Unit,
+    onGoogleLoginClick: () -> Unit,
     onCreateAccountClick: () -> Unit,
     onContinueAsGuestClick: () -> Unit,
     onForgotPasswordClick: () -> Unit,
+    onShowSnackbar: (String, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+
+    val uiState by vm.uiState.collectAsState()
+    val loadingType by vm.loadingType.collectAsState()
+
+    LaunchedEffect(Unit) {
+        vm.uiEvents.collect { event ->
+            when (event) {
+                is UiEvent.ShowSnackbarInfo -> {
+                    onShowSnackbar(event.message, "0")
+                }
+                is UiEvent.ShowSnackbarSuccess -> {
+                    onShowSnackbar(event.message, "1")
+                }
+                is UiEvent.ShowSnackbarWarning -> {
+                    onShowSnackbar(event.message, "2")
+                }
+                is UiEvent.ShowSnackbarError -> {
+                    onShowSnackbar(event.message, "3")
+                }
+            }
+        }
+    }
+
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -48,9 +92,9 @@ fun LoginScreen(
         verticalArrangement = Arrangement.Top
     ) {
         AsyncImage(
-            model = "file:///android_asset/stickers/loginSticker.png",
+            model = "https://firebasestorage.googleapis.com/v0/b/g01-letmecook.firebasestorage.app/o/stickers%2FloginSticker.png?alt=media&token=c0f11a08-d822-499a-ac27-daf18af09b84",
             contentDescription = "Chef Cat",
-            modifier = Modifier.size(220.dp)
+            modifier = Modifier.size(200.dp)
         )
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -58,9 +102,8 @@ fun LoginScreen(
         Text(
             text = "Let your cooking begin!",
             modifier = Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.titleSmall.copy(
+            style = MaterialTheme.typography.labelLarge.copy(
                 fontWeight = FontWeight.Bold,
-                fontSize = 26.sp,
                 color = RedPrimary
             )
         )
@@ -71,12 +114,12 @@ fun LoginScreen(
             color = MaterialTheme.colorScheme.secondary
         )
 
-        Spacer(modifier = Modifier.height(15.dp))
+        Spacer(modifier = Modifier.height(30.dp))
 
         LabeledTextField(
             label = "Email",
-            text = "",
-            onTextChange = {},
+            text = email,
+            onTextChange = { email = it },
             placeholderText = "example@bla.com"
         )
 
@@ -84,10 +127,21 @@ fun LoginScreen(
 
         LabeledTextField(
             label = "Password",
-            text = "",
-            onTextChange = {},
+            text = password,
+            onTextChange = { password = it },
             placeholderText = "Insert your password...",
-            trailingIcon = Icons.Default.Visibility
+            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                val image = if (passwordVisible)
+                    Icons.Filled.Visibility
+                else Icons.Filled.VisibilityOff
+
+                val description = if (passwordVisible) "Hide password" else "Show password"
+
+                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                    Icon(imageVector = image, description)
+                }
+            }
         )
 
         TextButton(
@@ -105,10 +159,11 @@ fun LoginScreen(
         Spacer(modifier = Modifier.height(10.dp))
 
         CustomButton(
-            text = "Login",
-            onClick = onLoginClick,
+            text = if (loadingType == LoadingType.EMAIL_LOGIN) "Logging in..." else "Login",
+            onClick = { onLoginClick(email, password) },
             modifier = Modifier.fillMaxWidth(),
-            widthFraction = 1f
+            widthFraction = 1f,
+            enabled = email.isNotBlank() && password.isNotBlank() && uiState !is AppState.Loading
         )
 
         Text(
@@ -119,17 +174,19 @@ fun LoginScreen(
         )
 
         CustomOutlinedButton(
-            text = "Login with Google",
-            onClick = {},
-            modifier = Modifier.fillMaxWidth()
+            text = if (loadingType == LoadingType.GOOGLE) "Connecting..." else "Login with Google",
+            onClick = onGoogleLoginClick,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = uiState !is AppState.Loading
         )
 
         Spacer(modifier = Modifier.height(10.dp))
 
         CustomOutlinedButton(
-            text = "Continue as guest",
+            text = if (loadingType == LoadingType.GUEST) "Connecting..." else "Continue as guest",
             onClick = onContinueAsGuestClick,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            enabled = uiState !is AppState.Loading
         )
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -143,11 +200,13 @@ fun LoginScreen(
             }
         }
 
-        TextButton(onClick = onCreateAccountClick) {
+        TextButton(
+            onClick = onCreateAccountClick,
+            enabled = uiState !is AppState.Loading
+        ) {
             Text(text = annotatedString, style = MaterialTheme.typography.bodySmall)
         }
 
         Spacer(modifier = Modifier.height(20.dp))
     }
-
 }

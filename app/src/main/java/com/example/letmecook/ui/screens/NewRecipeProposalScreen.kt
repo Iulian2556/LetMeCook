@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,16 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +31,7 @@ import com.example.letmecook.data.recipe.Recipe
 import com.example.letmecook.ui.components.common.CustomButton
 import com.example.letmecook.ui.components.common.CustomDialog
 import com.example.letmecook.ui.components.common.CustomOutlinedButton
+import com.example.letmecook.ui.components.common.ImagePickerBottomSheet
 import com.example.letmecook.ui.components.editComponents.ChipSelectionGroup
 import com.example.letmecook.ui.components.editComponents.IngredientQuantitiesSection
 import com.example.letmecook.ui.components.editComponents.LabeledDropDown
@@ -42,29 +41,46 @@ import com.example.letmecook.ui.components.editComponents.StyledTextField
 import com.example.letmecook.ui.components.newRecipeProposalComponents.PreparationTimeSlider
 import com.example.letmecook.ui.components.newRecipeProposalComponents.SetImageSection
 import com.example.letmecook.ui.components.newRecipeProposalComponents.StoringOptionButton
-import com.example.letmecook.ui.components.recipedetails.RecipeDuplicatedSection
+import com.example.letmecook.ui.components.recipeDetailsComponents.RecipeDuplicatedSection
+import com.example.letmecook.utilities.UiEvent
 import com.example.letmecook.viewmodel.NewRecipeVM
-import androidx.compose.runtime.collectAsState
 
-// onSuccess viene eseguita quando passa la validazione dei vari campi
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewRecipeProposalScreen(
     vm: NewRecipeVM,
     onGalleryClick: () -> Unit,
     onCameraClick: () -> Unit,
-    onSuccess: () -> Unit,
-    onError: (String) -> Unit,
+    onShowSnackbar: (String, String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    LaunchedEffect(Unit) {
+        vm.uiEvents.collect { event ->
+            when (event) {
+                is UiEvent.ShowSnackbarInfo -> onShowSnackbar(event.message, "0")
+                is UiEvent.ShowSnackbarSuccess -> {
+                    onShowSnackbar(event.message, "1")
+                    onBack()
+                }
+
+                is UiEvent.ShowSnackbarWarning -> onShowSnackbar(event.message, "2")
+                is UiEvent.ShowSnackbarError -> onShowSnackbar(event.message, "3")
+            }
+        }
+    }
+
     val recipe by vm.recipe.collectAsStateWithLifecycle()
+    val isSaving by vm.isSaving.collectAsStateWithLifecycle()
     val ingredientSearchText by vm.ingredientSearchText.collectAsStateWithLifecycle()
-    val allIngredientsNames by vm.allIngredientsNames.collectAsStateWithLifecycle()
     val hasUnsavedChanges by vm.hasUnsavedChanges.collectAsStateWithLifecycle()
-    val allDietaryOptions by vm.allDietaryOptions.collectAsState()
-    val allTypeOptions by vm.allTypeOptions.collectAsState()
-    val allCultureOptions by vm.allCultureOptions.collectAsState()
+    val allIngredients by vm.availableIngredients.collectAsStateWithLifecycle()
+    val commonIngredients by vm.commonIngredients.collectAsStateWithLifecycle()
+    val allStoringOptions by vm.allStoringOptions.collectAsStateWithLifecycle()
+    val allDietaryOptions by vm.allDietaryOptions.collectAsStateWithLifecycle()
+    val allTypeOptions by vm.allTypeOptions.collectAsStateWithLifecycle()
+    val allCultureOptions by vm.allCultureOptions.collectAsStateWithLifecycle()
 
     var showBottomSheet by remember { mutableStateOf(false) }
     var showBackDialog by remember { mutableStateOf(false) }
@@ -91,71 +107,15 @@ fun NewRecipeProposalScreen(
     }
 
     if (showBottomSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showBottomSheet = false },
-            scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 32.dp)
-            ) {
-                Text(
-                    text = "Update Recipe Picture",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(16.dp)
-                )
-                ListItem(
-                    headlineContent = { Text("Select from Gallery") },
-                    leadingContent = {
-                        Icon(
-                            Icons.Default.PhotoLibrary,
-                            contentDescription = null
-                        )
-                    },
-                    modifier = Modifier.clickable {
-                        showBottomSheet = false
-                        onGalleryClick()
-                    }
-                )
-
-                ListItem(
-                    headlineContent = { Text("Take a Picture") },
-                    leadingContent = {
-                        Icon(
-                            Icons.Default.CameraAlt,
-                            contentDescription = null
-                        )
-                    },
-                    modifier = Modifier.clickable {
-                        showBottomSheet = false
-                        onCameraClick()
-                    }
-                )
-
-                if (recipe.image.isNotBlank()) {
-                    ListItem(
-                        headlineContent = {
-                            Text(
-                                "Remove Picture",
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        },
-                        leadingContent = {
-                            Icon(
-                                Icons.Default.Delete,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error
-                            )
-                        },
-                        modifier = Modifier.clickable {
-                            showBottomSheet = false
-                            vm.onImageChange("")
-                        }
-                    )
-                }
-            }
-        }
+        ImagePickerBottomSheet(
+            onDismiss = { showBottomSheet = false },
+            onTakePhoto = onCameraClick,
+            onChooseFromGallery = onGalleryClick,
+            onRemovePhoto = if (recipe.image.isNotBlank()) {
+                { vm.onImageChange("") }
+            } else null,
+            title = "Update Recipe Picture"
+        )
     }
 
     Column(
@@ -166,7 +126,6 @@ fun NewRecipeProposalScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // immagine della ricetta
         SetImageSection(imageUri = recipe.image, onImageClick = { showBottomSheet = true })
 
         val originalAuthor = recipe.originalAuthor
@@ -179,7 +138,6 @@ fun NewRecipeProposalScreen(
             )
         }
 
-        // nome ricetta
         LabeledTextField(
             label = "Recipe Name",
             text = recipe.title,
@@ -256,27 +214,24 @@ fun NewRecipeProposalScreen(
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.labelSmall
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StoringOptionButton(
-                    text = "Freezer",
-                    isSelected = recipe.storingOptions.contains(0),
-                    onClick = { vm.toggleStoringOption(0) }
-                )
-                StoringOptionButton(
-                    text = "Fridge",
-                    isSelected = recipe.storingOptions.contains(1),
-                    onClick = { vm.toggleStoringOption(1) }
-                )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                allStoringOptions.forEach { option ->
+                    StoringOptionButton(
+                        text = option.name,
+                        isSelected = recipe.storingOptions.any { it.id == option.id },
+                        onClick = { vm.toggleStoringOption(option) }
+                    )
+                }
             }
         }
         SearchableAddGroup(
             title = "Ingredients",
             currentSearchText = ingredientSearchText,
-            items = allIngredientsNames,
-            suggestedItems = vm.commonIngredients,
-            selectedItems = recipe.ingredients.map { it.name }.toSet(),
+            items = allIngredients.toSet(),
+            suggestedItems = commonIngredients,
+            selectedItems = recipe.ingredients.toSet(),
             onSearchTextChange = { vm.onIngredientSearchChange(it) },
-            onItemToggle = { vm.toggleIngredient(it) },
+            onItemToggle = { vm.toggleIngredient(it.name) },
             placeholderText = "P.es. Butter",
         )
 
@@ -291,9 +246,9 @@ fun NewRecipeProposalScreen(
             items = allDietaryOptions,
             selectedItems = recipe.dietaryRestrictions.toSet(),
             onItemToggle = { vm.toggleDietaryRestriction(it) },
-            itemContent = { name ->
+            itemContent = {
                 Text(
-                    text = name,
+                    text = it.name,
                     style = MaterialTheme.typography.labelMedium,
                 )
             },
@@ -301,11 +256,11 @@ fun NewRecipeProposalScreen(
         ChipSelectionGroup(
             title = "Type",
             items = allTypeOptions,
-            selectedItems = if (recipe.type.isBlank()) emptySet() else setOf(recipe.type),
+            selectedItems = if (recipe.type.name.isBlank()) emptySet() else setOf(recipe.type),
             onItemToggle = { vm.onTypeChange(it) },
-            itemContent = { name ->
+            itemContent = {
                 Text(
-                    text = name,
+                    text = it.name,
                     style = MaterialTheme.typography.labelMedium,
                 )
             },
@@ -313,11 +268,11 @@ fun NewRecipeProposalScreen(
         ChipSelectionGroup(
             title = "Culture",
             items = allCultureOptions,
-            selectedItems = if (recipe.culture.isBlank()) emptySet() else setOf(recipe.culture),
+            selectedItems = if (recipe.culture.name.isBlank()) emptySet() else setOf(recipe.culture),
             onItemToggle = { vm.onCultureChange(it) },
-            itemContent = { name ->
+            itemContent = {
                 Text(
-                    text = name,
+                    text = it.name,
                     style = MaterialTheme.typography.labelMedium,
                 )
             },
@@ -377,13 +332,9 @@ fun NewRecipeProposalScreen(
             )
         }
         CustomButton(
-            text = "Post Recipe",
-            onClick = {
-                vm.onSave(
-                    onSuccess = onSuccess,
-                    onError = onError
-                )
-            },
+            text = if (isSaving) "Saving..." else "Post Recipe",
+            onClick = { vm.onSave() },
+            enabled = !isSaving,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 16.dp)

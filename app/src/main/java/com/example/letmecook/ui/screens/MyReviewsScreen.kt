@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Reviews
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,7 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.letmecook.data.review.MyReviewEntry
-import com.example.letmecook.ui.components.recipedetails.ReviewCard
+import com.example.letmecook.ui.components.common.EmptyMessage
+import com.example.letmecook.ui.components.recipeDetailsComponents.ReviewCard
 
 @Composable
 fun MyReviewsScreen(
@@ -44,10 +47,9 @@ fun MyReviewsScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         if (reviews.isEmpty()) {
-            Text(
-                text = "You haven't left any reviews yet. Start sharing your cooking experiences!",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.secondary
+            EmptyMessage(
+                icon = Icons.Default.Reviews,
+                text = "You haven't left any reviews yet, let people know you appreciate their recipes"
             )
         } else {
             LazyColumn(

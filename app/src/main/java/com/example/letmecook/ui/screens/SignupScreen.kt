@@ -7,29 +7,82 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.example.letmecook.data.user.CookingRole
+import coil3.compose.AsyncImage
+import com.example.letmecook.data.AppState
 import com.example.letmecook.ui.components.common.CustomButton
-import com.example.letmecook.ui.components.editComponents.LabeledDropDown
 import com.example.letmecook.ui.components.editComponents.LabeledTextField
 import com.example.letmecook.ui.theme.RedPrimary
+import com.example.letmecook.utilities.UiEvent
+import com.example.letmecook.viewmodel.AuthVM
+import com.example.letmecook.viewmodel.LoadingType
 
 @Composable
 fun SignupScreen(
-    onSignupClick: () -> Unit,
+    vm: AuthVM,
+    onSignupClick: (String, String) -> Unit,
+    onLoginClick: () -> Unit,
+    onShowSnackbar: (String, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+
+    val uiState by vm.uiState.collectAsState()
+    val loadingType by vm.loadingType.collectAsState()
+
+    LaunchedEffect(Unit) {
+        vm.uiEvents.collect { event ->
+            when (event) {
+                is UiEvent.ShowSnackbarInfo -> {
+                    onShowSnackbar(event.message, "0")
+                }
+                is UiEvent.ShowSnackbarSuccess -> {
+                    onShowSnackbar(event.message, "1")
+                }
+                is UiEvent.ShowSnackbarWarning -> {
+                    onShowSnackbar(event.message, "2")
+                }
+                is UiEvent.ShowSnackbarError -> {
+                    onShowSnackbar(event.message, "3")
+                }
+            }
+        }
+    }
+
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var repeatPassword by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
+    var repeatPasswordVisible by remember { mutableStateOf(false) }
+
+    val passwordsMatch = password == repeatPassword
+    val showPasswordError = repeatPassword.isNotEmpty() && !passwordsMatch
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -38,91 +91,113 @@ fun SignupScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
+        AsyncImage(
+            model = "https://firebasestorage.googleapis.com/v0/b/g01-letmecook.firebasestorage.app/o/stickers%2FloginSticker.png?alt=media&token=c0f11a08-d822-499a-ac27-daf18af09b84",
+            contentDescription = "Chef Cat",
+            modifier = Modifier.size(200.dp)
+        )
+
+        Spacer(modifier = Modifier.height(10.dp))
+
         Text(
-            text = "Create your account",
+            text = "Join Let Me Cook!",
             modifier = Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.titleSmall.copy(
+            style = MaterialTheme.typography.labelLarge.copy(
                 fontWeight = FontWeight.Bold,
                 color = RedPrimary
             )
         )
         Text(
-            text = "Join our community, save your favorite recipes, write your reviews and much other, what are you waiting for?",
+            text = "Create an account to start your culinary journey and save your favorite recipes",
             modifier = Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.bodyMedium,
-            color = Color.Black
+            color = MaterialTheme.colorScheme.secondary
         )
 
-        Spacer(modifier = Modifier.height(15.dp))
-
-        LabeledTextField(
-            label = "Nickname",
-            text = "",
-            onTextChange = {},
-            placeholderText = "P.es. user1999",
-            modifier = Modifier.padding(bottom = 10.dp)
-        )
-
-        LabeledTextField(
-            label = "Name",
-            text = "",
-            onTextChange = {},
-            placeholderText = "P.es. John, Maria",
-            modifier = Modifier.padding(bottom = 10.dp)
-        )
-
-        LabeledTextField(
-            label = "Surname",
-            text = "",
-            onTextChange = {},
-            placeholderText = "P.es. Rossi, Doe",
-            modifier = Modifier.padding(bottom = 10.dp)
-        )
+        Spacer(modifier = Modifier.height(30.dp))
 
         LabeledTextField(
             label = "Email",
-            text = "",
-            onTextChange = {},
-            placeholderText = "example@bla.com",
-            modifier = Modifier.padding(bottom = 10.dp)
+            text = email,
+            onTextChange = { email = it },
+            placeholderText = "example@bla.com"
         )
 
-        LabeledDropDown(
-            label = "Cooking Role",
-            selectedItem = null,
-            options = listOf(CookingRole.FOOD_LOVER.displayName, CookingRole.HOME_COOK.displayName, CookingRole.NOVICE.displayName, CookingRole.CHEF.displayName, CookingRole.PROFESSIONAL.displayName),
-            itemLabel = { it },
-            onItemSelected = {
-                // TODO: Handle item selection
-            },
-            modifier = Modifier.fillMaxWidth()
-                .padding(bottom = 10.dp),
-        )
+        Spacer(modifier = Modifier.height(10.dp))
 
         LabeledTextField(
             label = "Password",
-            text = "",
-            onTextChange = {},
+            text = password,
+            onTextChange = { password = it },
             placeholderText = "Insert your password...",
-            trailingIcon = Icons.Default.Visibility,
-            modifier = Modifier.padding(bottom = 10.dp)
+            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                val image = if (passwordVisible)
+                    Icons.Filled.Visibility
+                else Icons.Filled.VisibilityOff
+
+                val description = if (passwordVisible) "Hide password" else "Show password"
+
+                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                    Icon(imageVector = image, description)
+                }
+            }
         )
 
+        Spacer(modifier = Modifier.height(10.dp))
+
         LabeledTextField(
-            label = "Confirm Password",
-            text = "",
-            onTextChange = {},
-            placeholderText = "Confirm your password...",
-            trailingIcon = Icons.Default.Visibility,
-            modifier = Modifier.padding(bottom = 10.dp)
+            label = "Repeat Password",
+            text = repeatPassword,
+            onTextChange = { repeatPassword = it },
+            placeholderText = "Repeat your password...",
+            errorMessage = if (showPasswordError) "Passwords do not match" else null,
+            visualTransformation = if (repeatPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                val image = if (repeatPasswordVisible)
+                    Icons.Filled.Visibility
+                else Icons.Filled.VisibilityOff
+
+                val description = if (repeatPasswordVisible) "Hide password" else "Show password"
+
+                IconButton(onClick = { repeatPasswordVisible = !repeatPasswordVisible }) {
+                    Icon(imageVector = image, description)
+                }
+            }
+        )
+
+        Spacer(modifier = Modifier.height(30.dp))
+
+        CustomButton(
+            text = if (loadingType == LoadingType.EMAIL_SIGNUP) "Signing up..." else "Sign Up",
+            onClick = {
+                if (passwordsMatch) {
+                    onSignupClick(email, password)
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            widthFraction = 1f,
+            enabled = email.isNotBlank() && password.isNotBlank() && repeatPassword.isNotBlank() && passwordsMatch && uiState !is AppState.Loading
         )
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        CustomButton(
-            text = "Create Account",
-            onClick = onSignupClick,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        val annotatedString = buildAnnotatedString {
+            withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.secondary)) {
+                append("Already have an account? ")
+            }
+            withStyle(style = SpanStyle(color = RedPrimary, fontWeight = FontWeight.Bold)) {
+                append("Login here")
+            }
+        }
+
+        TextButton(
+            onClick = onLoginClick,
+            enabled = uiState !is AppState.Loading
+        ) {
+            Text(text = annotatedString, style = MaterialTheme.typography.bodySmall)
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
     }
 }

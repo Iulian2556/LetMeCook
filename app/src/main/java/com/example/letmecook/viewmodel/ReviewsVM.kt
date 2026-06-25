@@ -1,47 +1,108 @@
 package com.example.letmecook.viewmodel
 
 import android.net.Uri
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.letmecook.SessionManager
+import androidx.navigation.toRoute
+import com.example.letmecook.LetMeCookApplication
+import com.example.letmecook.data.AppState
+import com.example.letmecook.data.auth.AuthState
+import com.example.letmecook.data.recipe.Recipe
 import com.example.letmecook.data.review.Review
 import com.example.letmecook.data.review.ReviewForm
+import com.example.letmecook.data.review.utils.validateReview
+import com.example.letmecook.domain.AuthRepository
+import com.example.letmecook.domain.NotificationRepository
 import com.example.letmecook.domain.RecipeRepository
 import com.example.letmecook.domain.ReviewRepository
 import com.example.letmecook.domain.UserRepository
+import com.example.letmecook.navigation.RecipeGraph
+import com.example.letmecook.utilities.UiEvent
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
-import kotlinx.coroutines.flow.map
+
 @OptIn(ExperimentalUuidApi::class)
 class ReviewsVM(
-    private val recipeId: String,
     private val reviewRepository: ReviewRepository,
     private val userRepository: UserRepository,
-    private val recipeRepository: RecipeRepository
+    private val authRepository: AuthRepository,
+    private val recipeRepository: RecipeRepository,
+    private val notificationsRepository: NotificationRepository,
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
-    val reviews: StateFlow<List<Review>> = reviewRepository.getReviewsByRecipeId(recipeId)
+
+    private val profileRoute = savedStateHandle.toRoute<RecipeGraph>()
+    private val recipeId = profileRoute.recipeId
+
+    private val _uiEvents = MutableSharedFlow<UiEvent>()
+    val uiEvents: SharedFlow<UiEvent> = _uiEvents.asSharedFlow()
+
+    private val _reviewsResult: StateFlow<Result<List<Review>>> =
+        reviewRepository.getReviewsByRecipeId(recipeId).stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = Result.success(emptyList())
+        )
+
+    private val _recipeResult: StateFlow<Result<Recipe?>> =
+        recipeRepository.getRecipeFlow(recipeId).stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = Result.success(null)
+        )
+
+    val state: StateFlow<AppState> = combine(_reviewsResult, _recipeResult) { reviewsRes, recipeRes ->
+        when {
+            reviewsRes.isFailure || recipeRes.isFailure -> AppState.Error("Error loading reviews")
+            else -> AppState.Success
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = AppState.Loading
+    )
+
+    val reviews: StateFlow<List<Review>> = _reviewsResult.map { result ->
+        result.getOrDefault(emptyList())
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
+
+    val currentUserState: StateFlow<AuthState> = authRepository.authState
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyList()
+            initialValue = AuthState.Loading
         )
 
     private val _reviewForm = MutableStateFlow(ReviewForm())
     val reviewForm: StateFlow<ReviewForm> = _reviewForm.asStateFlow()
 
     val userHasReviewed: StateFlow<Boolean> = reviews.map { list ->
-        list.any { it.userId == SessionManager.currentUserId }
+        list.any { it.userId == authRepository.currentUserId }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
     fun onShowReviewForm(show: Boolean) {
-        if (SessionManager.currentUserId == null) return
+        if (authRepository.currentUserId == null) return
         _reviewForm.update { it.copy(isVisible = show) }
     }
 
@@ -57,23 +118,44 @@ class ReviewsVM(
         _reviewForm.update { it.copy(imageUrl = image) }
     }
 
-    fun postReview(onSuccess: () -> Unit = {}) {
-        val userId = SessionManager.currentUserId ?: return
+    fun postReview() {
+        val userId = authRepository.currentUserId ?: return
 
-        if (reviewForm.value.rating == 0) {
-            _reviewForm.update { it.copy(ratingError = "Rating is required") }
-            return
-        }
-        if (reviewForm.value.comment.isBlank()) {
-            _reviewForm.update { it.copy(commentError = "Comment is required") }
+        val validation = validateReview(Review(rating = _reviewForm.value.rating, comment = _reviewForm.value.comment))
+        if (!validation.isValid) {
+            _reviewForm.update {
+                it.copy(
+                    ratingError = validation.ratingError,
+                    commentError = validation.commentError
+                )
+            }
             return
         }
 
         viewModelScope.launch {
             _reviewForm.update { it.copy(isSubmitting = true) }
 
-            val currentUser = userRepository.getUserById(userId)
-            val currentRecipe = recipeRepository.getRecipeById(recipeId) ?: return@launch
+            val currentUser = userRepository.getUserById(userId).getOrNull()
+            val currentRecipeResult = recipeRepository.getRecipeById(recipeId)
+            val currentRecipe = currentRecipeResult.getOrNull()
+
+            if (currentRecipe == null) {
+                _reviewForm.update { it.copy(isSubmitting = false) }
+                return@launch
+            }
+
+            var imageUrl = ""
+            val localImageUri = _reviewForm.value.imageUrl
+            if (localImageUri != null) {
+                val tempId = kotlin.uuid.Uuid.random().toString()
+                reviewRepository.uploadReviewImage(tempId, localImageUri.toString()).onSuccess { downloadUrl ->
+                    imageUrl = downloadUrl
+                }.onFailure {
+                    _reviewForm.update { it.copy(isSubmitting = false) }
+                    _uiEvents.emit(UiEvent.ShowSnackbarError("Failed to upload review image"))
+                    return@launch
+                }
+            }
 
             val newReview = Review(
                 recipeId = recipeId,
@@ -84,40 +166,41 @@ class ReviewsVM(
                 userAvatar = currentUser?.profilePicUrl ?: "",
                 rating = _reviewForm.value.rating,
                 comment = _reviewForm.value.comment,
-                imageUrl = _reviewForm.value.imageUrl?.toString() ?: "",
+                imageUrl = imageUrl,
                 createdAt = System.currentTimeMillis()
             )
 
-            reviewRepository.addReview(newReview)
+            reviewRepository.addReview(newReview).onSuccess {
+                val updatedReviews = (listOf(newReview) + currentRecipe.lastReviews).take(5)
+                val newNumReviews = currentRecipe.numReviews + 1
+                val newNumStars = currentRecipe.numStars + newReview.rating
 
-            val updatedRecipe = currentRecipe.copy(
-                lastReviews = (listOf(newReview) + currentRecipe.lastReviews).take(5),
-                numReviews = currentRecipe.numReviews + 1,
-                numStars = currentRecipe.numStars + newReview.rating
-            )
-
-            recipeRepository.updateRecipe(updatedRecipe)
-
-            _reviewForm.value = ReviewForm() // reset form
-
-            onSuccess()
+                recipeRepository.updateRecipeReviews(recipeId, updatedReviews, newNumStars, newNumReviews).onSuccess {
+                    notificationsRepository.addReviewNotification(newReview, currentRecipe.author.userId)
+                    _reviewForm.value = ReviewForm()
+                    _uiEvents.emit(UiEvent.ShowSnackbarSuccess("Review posted successfully"))
+                }.onFailure {
+                    _reviewForm.update { it.copy(isSubmitting = false) }
+                    _uiEvents.emit(UiEvent.ShowSnackbarError("Review saved, but recipe stats not updated"))
+                }
+            }.onFailure { error ->
+                _reviewForm.update { it.copy(isSubmitting = false) }
+                _uiEvents.emit(UiEvent.ShowSnackbarError("Error posting review"))
+            }
         }
     }
 
     companion object {
-        fun provideFactory(
-            recipeId: String,
-            recipeRepository: RecipeRepository,
-            userRepository: UserRepository,
-            reviewRepository: ReviewRepository,
-        ) = viewModelFactory {
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                ReviewsVM(
-                    recipeId = recipeId,
-                    reviewRepository = reviewRepository,
-                    userRepository = userRepository,
-                    recipeRepository = recipeRepository
-                )
+                val application = (this[APPLICATION_KEY] as LetMeCookApplication)
+                val recipeRepository = application.container.recipeRepository
+                val userRepository = application.container.userRepository
+                val reviewRepository = application.container.reviewRepository
+                val authRepository = application.container.authRepository
+                val notificationRepository = application.container.notificationRepository
+                val savedStateHandle = createSavedStateHandle()
+                ReviewsVM(recipeRepository = recipeRepository, authRepository = authRepository, userRepository = userRepository, reviewRepository = reviewRepository, notificationsRepository = notificationRepository, savedStateHandle = savedStateHandle)
             }
         }
     }

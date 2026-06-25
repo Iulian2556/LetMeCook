@@ -1,7 +1,7 @@
 package com.example.letmecook.data.recipe
 
 data class CompactRecipe (
-    val id: String,
+    val id: String = "",
     val title: String = "",
     val author: RecipeAuthor = RecipeAuthor(),
     val image: String = "",

@@ -14,6 +14,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,12 +37,17 @@ fun CustomizableSearchBar(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    // Customization options
-    placeholder: @Composable () -> Unit = { Text("Search") },
+    placeholder: @Composable () -> Unit = {
+        Text(
+            text = "Search",
+            color = MaterialTheme.colorScheme.secondary
+        )
+    },
     leadingIcon: @Composable (() -> Unit)? = {
         Icon(
-            Icons.Default.Search,
-            contentDescription = "Search"
+            imageVector = Icons.Default.Search,
+            contentDescription = "Search",
+            tint = MaterialTheme.colorScheme.primary
         )
     },
     trailingIcon: @Composable (() -> Unit)? = {
@@ -89,14 +95,18 @@ fun CustomizableSearchBar(
             expanded = expanded,
             onExpandedChange = onExpandedChange,
         ) {
-            // Show search results in a dropdown list
             LazyColumn(
-                modifier = Modifier.width(360.dp) // Maintain a reasonable width for the dropdown
+                modifier = Modifier.width(360.dp)
             ) {
                 items(count = searchResults.size) { index ->
                     val resultText = searchResults[index]
                     ListItem(
-                        headlineContent = { Text(resultText) },
+                        headlineContent = {
+                            Text(
+                                text = resultText,
+                                color = MaterialTheme.colorScheme.secondary
+                            )
+                        },
                         supportingContent = supportingContent?.let { { it(resultText) } },
                         leadingContent = leadingContent,
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),

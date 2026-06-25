@@ -1,49 +1,102 @@
 package com.example.letmecook.data.user
 
-import com.example.letmecook.SessionManager
+import android.net.Uri
+import android.util.Log
+import com.example.letmecook.data.CustomException
+import com.example.letmecook.domain.Collections
 import com.example.letmecook.domain.UserRepository
-import io.paperdb.Paper
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.tasks.await
+import androidx.core.net.toUri
 
-class UserRepositoryImpl : UserRepository {
-    private val userBook = Paper.book("users")
+class UserRepositoryImpl(
+    private val firestore: FirebaseFirestore,
+    private val firebaseStorage: com.google.firebase.storage.FirebaseStorage
+) : UserRepository {
 
-    private val currentUser = MutableStateFlow<User?>(null)
+    private val usersCollection = firestore.collection(Collections.USERS)
 
-    fun loadCurrentUser(userId: String?) {
-        if (userId != null && userId == SessionManager.currentUserId) {
-            currentUser.update { getUserById(userId) }
+    override fun getUserFlow(userId: String): Flow<Result<User?>> {
+
+        return usersCollection.document(userId)
+            .snapshots()
+            .map { snapshot ->
+                if (snapshot.exists()){
+                    Result.success(snapshot.toObject(User::class.java))
+                }
+                else{
+                    Result.failure(CustomException("The user you are looking for seems not to exist, we are sorry"))
+                }
+            }.catch { e ->
+            emit(Result.failure(CustomException("At the moment is not possible to load the user, please try again later", e)))
         }
     }
 
-    override fun getUserFlow(userId: String?): Flow<User?> {
-        return if (userId != null && userId == SessionManager.currentUserId) {
-            if (currentUser.value == null) {
-                loadCurrentUser(userId)
+    override suspend fun getUserById(userId: String): Result<User>  {
+        return try {
+            val snapshot = usersCollection.document(userId).get().await()
+            val user = snapshot.toObject(User::class.java)
+            if (user != null){
+                Result.success(user)
             }
-            currentUser.asStateFlow()
-        } else {
-            flow { emit(getUserById(userId)) }
+            else{
+                Result.failure(CustomException("The user you are looking for seems not to exist, we are sorry", cod = "USER_NOT_FOUND"))
+            }
+        } catch (e: Exception) {
+            Result.failure(CustomException("At the moment is not possible to load the user, please try again later", e))
         }
     }
 
-    override fun getUserById(userId: String?): User? {
-        return if (userId != null) {
-            userBook.read(userId)
-        } else {
-            null
+    override suspend fun updateUser(user: User): Result<Unit> {
+        return try {
+            usersCollection.document(user.id).set(user).await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(CustomException("Something went wrong updating the user, please try again", e))
         }
     }
 
-    override fun updateUser(user: User) {
-        userBook.write(user.id, user)
+    override suspend fun setUserPic(userId: String, photoUrl: String): Result<String> {
+        return try {
+            val userDocument = usersCollection.document(userId)
+            val oldPhotoUrl = userDocument.get().await().toObject(User::class.java)?.profilePicUrl
 
-        if (user.id == SessionManager.currentUserId) {
-            currentUser.update { user }
+            if (photoUrl.isBlank()) {
+                deleteOldPhotoFromStorage(oldPhotoUrl)
+                return Result.success("")
+            }
+
+            if (photoUrl.startsWith("http")) {
+                return Result.success(photoUrl)
+            }
+
+            val timestamp = System.currentTimeMillis()
+            val storageRef = firebaseStorage.reference.child("users/${userId}/profile_${timestamp}.jpg")
+            val uri = photoUrl.toUri()
+            storageRef.putFile(uri).await()
+
+            val downloadUrl = storageRef.downloadUrl.await().toString()
+
+            deleteOldPhotoFromStorage(oldPhotoUrl)
+
+            Result.success(downloadUrl)
+        } catch (e: Exception) {
+            Result.failure(CustomException("Something went wrong uploading the image, please try again", e))
+        }
+    }
+
+    private suspend fun deleteOldPhotoFromStorage(oldPhotoUrl: String?) {
+        if (!oldPhotoUrl.isNullOrBlank() && oldPhotoUrl.contains("firebasestorage.googleapis.com")) {
+            try {
+                firebaseStorage.getReferenceFromUrl(oldPhotoUrl).delete().await()
+            } catch (e: Exception) {
+                Log.w("UserRepositoryImpl", "Could not delete old profile picture: ${e.message}")
+            }
         }
     }
 }

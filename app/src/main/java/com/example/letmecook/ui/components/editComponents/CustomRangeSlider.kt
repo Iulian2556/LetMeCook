@@ -29,7 +29,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.letmecook.data.toTimeLabel
+import com.example.letmecook.ui.theme.Grey
+import com.example.letmecook.ui.theme.LightGrey
+import com.example.letmecook.ui.theme.White
+import com.example.letmecook.utilities.toTimeLabel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,8 +65,8 @@ fun CustomRangeSlider(
                 steps = steps,
                 modifier = Modifier.weight(1f),
                 colors = SliderDefaults.colors(
-                    activeTrackColor = Color.LightGray.copy(alpha = 0.5f),
-                    inactiveTrackColor = Color.LightGray.copy(alpha = 0.3f),
+                    activeTrackColor = LightGrey.copy(alpha = 0.5f),
+                    inactiveTrackColor = LightGrey.copy(alpha = 0.3f),
                 ),
                 startThumb = { ThumbCircle() },
                 endThumb = { ThumbCircle() },
@@ -73,7 +76,7 @@ fun CustomRangeSlider(
                         modifier = Modifier.height(4.dp),
                         colors = SliderDefaults.colors(
                             activeTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
-                            inactiveTrackColor = Color.LightGray.copy(alpha = 0.3f)
+                            inactiveTrackColor = LightGrey.copy(alpha = 0.3f)
                         )
                     )
                 }
@@ -106,7 +109,7 @@ fun CustomSlider(
                 modifier = Modifier.height(4.dp),
                 colors = SliderDefaults.colors(
                     activeTrackColor = MaterialTheme.colorScheme.primary,
-                    inactiveTrackColor = Color.LightGray.copy(alpha = 0.3f)
+                    inactiveTrackColor = LightGrey.copy(alpha = 0.3f)
                 )
             )
         }
@@ -145,7 +148,7 @@ fun SliderValueLabel(
                         1.dp,
                         MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                     ),
-                    color = Color.White
+                    color = White
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
@@ -153,7 +156,7 @@ fun SliderValueLabel(
                     ) {
                         Text(
                             text = valueText,
-                            color = Color.Gray,
+                            color = Grey,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Normal
                         )

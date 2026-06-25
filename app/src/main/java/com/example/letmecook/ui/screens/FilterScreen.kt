@@ -10,12 +10,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Stars
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,7 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.letmecook.data.ActiveFilter
-import com.example.letmecook.data.FilterState
+import com.example.letmecook.data.DEF_TIME_RANGE
+import com.example.letmecook.data.recipe.Recipe
 import com.example.letmecook.ui.components.common.CustomIconButton
 import com.example.letmecook.ui.components.common.CustomOutlinedButton
 import com.example.letmecook.ui.components.common.GuestDialog
@@ -49,9 +47,10 @@ fun FilterScreen(
     onShowResults: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val options by viewModel.filterOptions.collectAsStateWithLifecycle()
-    val state by viewModel.filterState.collectAsStateWithLifecycle()
+    val activeFilters by viewModel.activeFilters.collectAsStateWithLifecycle()
+    val availableOptions by viewModel.availableOptions.collectAsStateWithLifecycle()
     val user by viewModel.currentUser.collectAsStateWithLifecycle()
+    val arePreferencesApplied by viewModel.arePreferencesApplied.collectAsStateWithLifecycle()
 
     var showGuestDialog by remember { mutableStateOf(false) }
 
@@ -97,26 +96,17 @@ fun FilterScreen(
                     )
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (state != FilterState()) {
-                            TextButton(
-                                onClick = { viewModel.onFilterChange(ActiveFilter.ClearAll) }
-                            ) {
-                                Text(
-                                    text = "Clear All",
-                                    style = MaterialTheme.typography.labelMedium
-                                )
-                            }
-                        }
-
-                        IconButton(onClick = onClose) {
-                            Icon(Icons.Default.Close, contentDescription = "Close Filters")
+                        if (activeFilters.toActiveFiltersList().isNotEmpty())
+                        TextButton(
+                            onClick = { viewModel.onFilterChange(ActiveFilter.ClearAll) }
+                        ) {
+                            Text(
+                                text = "Clear All",
+                                style = MaterialTheme.typography.labelMedium
+                            )
                         }
                     }
                 }
-
-                val arePreferencesApplied = user?.let {
-                    state.preferences.copy(ingredientSearchText = "", allergySearchText = "") == it.userPreferences.toPreferenceState()
-                } ?: false
 
                 CustomIconButton(
                     onClick = {
@@ -131,46 +121,45 @@ fun FilterScreen(
                     iconSize = 24.dp,
                     textSize = 16.sp,
                     layout = 1,
-                    horizontalPadding = 0.dp,
                     enabled = !arePreferencesApplied,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 5.dp)
                 )
 
                 ChipSelectionGroup(
                     title = "Cost Range",
-                    items = options.costRanges,
-                    selectedItems = state.costRanges,
+                    items = Recipe.CostLevel.entries.toSet(),
+                    selectedItems = activeFilters.costRanges,
                     onItemToggle = { viewModel.onFilterChange(ActiveFilter.Cost(it)) },
-                    itemContent = { name ->
+                    itemContent = { item ->
                         Text(
-                            text = name.uiLabel,
+                            text = item.uiLabel,
                             style = MaterialTheme.typography.labelMedium,
                         )
                     },
                 )
                 ChipSelectionGroup(
                     title = "Difficulty",
-                    items = options.difficulties,
-                    selectedItems = state.difficulties,
+                    items = Recipe.DifficultyLevel.entries.toSet(),
+                    selectedItems = activeFilters.difficulties,
                     onItemToggle = { viewModel.onFilterChange(ActiveFilter.Difficulty(it)) },
-                    itemContent = { name ->
+                    itemContent = { item ->
                         Text(
-                            text = name.uiLabel,
+                            text = item.uiLabel,
                             style = MaterialTheme.typography.labelMedium,
                         )
                     },
                 )
                 CustomRangeSlider(
                     title = "Time",
-                    currentRange = state.timeRange,
-                    valueRange = options.timeRange,
+                    currentRange = activeFilters.timeRange,
+                    valueRange = DEF_TIME_RANGE,
                     steps = 0,
                     onRangeChange = { viewModel.onFilterChange(ActiveFilter.Time(it)) },
                 )
                 ChipSelectionGroup(
                     title = "Star",
-                    items = options.stars,
-                    selectedItems = state.stars,
+                    items = (1..5).toSet(),
+                    selectedItems = activeFilters.stars,
                     onItemToggle = { viewModel.onFilterChange(ActiveFilter.Stars(it)) },
                     itemContent = { starCount ->
                         FlexibleStarRating(
@@ -182,10 +171,10 @@ fun FilterScreen(
                 )
                 SearchableAddGroup(
                     title = "Ingredients",
-                    currentSearchText = state.preferences.ingredientSearchText,
-                    items = options.preferenceOptions.ingredients,
-                    suggestedItems = options.preferenceOptions.suggestedIngredients,
-                    selectedItems = state.preferences.ingredients,
+                    currentSearchText = activeFilters.ingredientSearchText,
+                    items = availableOptions?.ingredients ?: emptySet(),
+                    suggestedItems = availableOptions?.ingredients?.take(3)?.toSet() ?: emptySet(),
+                    selectedItems = activeFilters.ingredients,
                     onSearchTextChange = {
                         viewModel.onFilterChange(
                             ActiveFilter.SearchIngredients(
@@ -204,65 +193,65 @@ fun FilterScreen(
                         fontWeight = FontWeight.Bold
                     )
                     EditableServingsRow(
-                        servings = state.servings,
+                        servings = activeFilters.servings,
                         onServingsChange = { viewModel.onFilterChange(ActiveFilter.Servings(it)) },
                     )
                 }
 
                 ChipSelectionGroup(
                     title = "Dietary Restrictions",
-                    items = options.preferenceOptions.dietaryRestrictions,
-                    selectedItems = state.preferences.dietaryRestrictions,
-                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.Dietary(it)) },
-                    itemContent = { name ->
+                    items = availableOptions?.dietaryRestrictions ?: emptySet(),
+                    selectedItems = activeFilters.dietaryRestrictions,
+                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.DietaryRestrictionFilter(it)) },
+                    itemContent = { item ->
                         Text(
-                            text = name,
+                            text = item.name,
                             style = MaterialTheme.typography.labelMedium,
                         )
                     },
                 )
                 ChipSelectionGroup(
                     title = "Type",
-                    items = options.preferenceOptions.types,
-                    selectedItems = state.preferences.types,
-                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.Type(it)) },
-                    itemContent = { name ->
+                    items = availableOptions?.types ?: emptySet(),
+                    selectedItems = activeFilters.types,
+                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.TypeFilter(it)) },
+                    itemContent = { item ->
                         Text(
-                            text = name,
+                            text = item.name,
                             style = MaterialTheme.typography.labelMedium,
                         )
                     },
                 )
                 ChipSelectionGroup(
                     title = "Culture",
-                    items = options.preferenceOptions.cultures,
-                    selectedItems = state.preferences.cultures,
-                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.Culture(it)) },
-                    itemContent = { name ->
+                    items = availableOptions?.cultures ?: emptySet(),
+                    selectedItems = activeFilters.cultures,
+                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.CultureFilter(it)) },
+                    itemContent = { item ->
                         Text(
-                            text = name,
+                            text = item.name,
                             style = MaterialTheme.typography.labelMedium,
                         )
                     },
                 )
                 SearchableAddGroup(
                     title = "Allergies",
-                    currentSearchText = state.preferences.allergySearchText,
-                    items = options.preferenceOptions.allergies,
-                    suggestedItems = options.preferenceOptions.suggestedAllergies,
-                    selectedItems = state.preferences.allergies,
+                    currentSearchText = activeFilters.allergySearchText,
+                    items = availableOptions?.allergies ?: emptySet(),
+                    suggestedItems = availableOptions?.allergies?.take(3)?.toSet() ?: emptySet(),
+                    selectedItems = activeFilters.allergies,
                     onSearchTextChange = { viewModel.onFilterChange(ActiveFilter.SearchAllergies(it)) },
                     onItemToggle = { viewModel.onFilterChange(ActiveFilter.ToggleAllergies(it)) },
                     placeholderText = "P.es. Butter",
                 )
                 ChipSelectionGroup(
                     title = "Storing Options",
-                    items = options.storingOptions,
-                    selectedItems = state.storingOptions,
-                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.Storing(it)) },
-                    itemContent = { name ->
+                    items = availableOptions?.storingOptions ?: emptySet(),
+                    selectedItems = activeFilters.storingOptions,
+                    onItemToggle = { viewModel.onFilterChange(ActiveFilter.StoringOptionFilter(it)) },
+                    itemContent = { item ->
                         Text(
-                            text = name.uiLabel,
+                            text = item.name,
                             style = MaterialTheme.typography.labelMedium,
                         )
                     },

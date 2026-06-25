@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.example.letmecook.ui.theme.White
 
 @Composable
 fun GuestDialog(
@@ -49,7 +50,7 @@ fun GuestDialog(
                     modifier = Modifier.weight(1f),
                     widthFraction = 1f,
                     color = MaterialTheme.colorScheme.primary,
-                    contentColor = Color.White,
+                    contentColor = White,
                 )
             }
         },

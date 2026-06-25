@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.letmecook.ui.theme.RedPrimary
+import com.example.letmecook.ui.theme.White
 import kotlin.Float
 
 /**
@@ -25,7 +26,7 @@ fun CustomButton(
     enabled: Boolean = true,
     widthFraction: Float = 0.75f,
     color: Color = RedPrimary,
-    contentColor: Color = Color.White
+    contentColor: Color = White
 ) {
     Button(
         onClick = onClick,

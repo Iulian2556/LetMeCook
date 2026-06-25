@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <style name="Theme.LetMeCook" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Splash Screen per tutte le versioni -->
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#FFFFFF</item>
+        <!-- Riferimento al logo (Android userà il .png se presente) -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.LetMeCook</item>
+    </style>
 </resources>

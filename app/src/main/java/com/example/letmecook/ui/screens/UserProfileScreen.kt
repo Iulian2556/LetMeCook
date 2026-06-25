@@ -25,6 +25,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,95 +36,111 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.letmecook.data.recipe.Recipe
+import com.example.letmecook.data.user.User
+import com.example.letmecook.ui.components.common.AppStateWrapper
 import com.example.letmecook.ui.components.common.CustomButton
 import com.example.letmecook.ui.components.common.CustomOutlinedButton
 import com.example.letmecook.ui.components.common.EmptyMessage
 import com.example.letmecook.ui.components.common.StickerMessage
-import com.example.letmecook.ui.profile.AdditionalProfileInfo
-import com.example.letmecook.ui.profile.DeleteRecipeDialog
-import com.example.letmecook.ui.profile.OwnedRecipeListItem
-import com.example.letmecook.ui.profile.ProfileBio
-import com.example.letmecook.ui.profile.ProfileHeader
-import com.example.letmecook.ui.profile.RecipesSectionHeader
-import com.example.letmecook.ui.profile.UserProfileUiState
-import com.example.letmecook.ui.profile.UserProfileVM
+import com.example.letmecook.ui.components.profileComponents.AdditionalProfileInfo
+import com.example.letmecook.ui.components.profileComponents.DeleteRecipeDialog
+import com.example.letmecook.ui.components.profileComponents.OwnedRecipeListItem
+import com.example.letmecook.ui.components.profileComponents.ProfileBio
+import com.example.letmecook.ui.components.profileComponents.ProfileHeader
+import com.example.letmecook.ui.components.profileComponents.ProfileImageDialog
+import com.example.letmecook.ui.components.profileComponents.RecipesSectionHeader
 import com.example.letmecook.ui.components.recipeComponents.RecipeCard
+import com.example.letmecook.utilities.UiEvent
+import com.example.letmecook.viewmodel.UserProfileVM
 
 @Composable
 fun UserProfileScreen(
     userViewModel: UserProfileVM,
-    onEditRecipeClick: (String) -> Unit,
     onRecipeClick: (Recipe) -> Unit,
     onFavouritesClick: () -> Unit,
     onCompletedClick: () -> Unit,
     onAddNewRecipeClick: () -> Unit,
     onLoginClick: () -> Unit,
-    onRegisterClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onShowSnackbar: (String, String) -> Unit,
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit
 ) {
-    val profile by userViewModel.profileUiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        userViewModel.uiEvents.collect { event ->
+            when (event) {
+                is UiEvent.ShowSnackbarInfo -> onShowSnackbar(event.message, "0")
+                is UiEvent.ShowSnackbarSuccess -> onShowSnackbar(event.message, "1")
+                is UiEvent.ShowSnackbarWarning -> onShowSnackbar(event.message, "2")
+                is UiEvent.ShowSnackbarError -> onShowSnackbar(event.message, "3")
+            }
+        }
+    }
+
+    val profile by userViewModel.userProfile.collectAsStateWithLifecycle()
     val allRecipes by userViewModel.allOwnedRecipes.collectAsStateWithLifecycle()
-    val isOwner = userViewModel.isOwner
+    val isOwner by userViewModel.isOwner.collectAsStateWithLifecycle()
+    val isGuest by userViewModel.isGuest.collectAsStateWithLifecycle()
+    val state by userViewModel.state.collectAsStateWithLifecycle()
 
-    if (profile == null && userViewModel.profileId != null) {
-        // Show a spinner while loading
-        Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+    AppStateWrapper(
+        state = state,
+        onBack = { onBack() },
+        content = {
+            if (isOwner && isGuest) {
+                GuestUserProfileScreen(
+                    modifier = modifier,
+                    onLoginClick = onLoginClick,
+                )
+            }
+            else{
+                val recipes = allRecipes.take(userViewModel.visibleCount)
+                val canLoadMore = userViewModel.canLoadMore
+
+                BoxWithConstraints(
+                    modifier = modifier.fillMaxSize()
+                ) {
+                    val isLandscape = maxWidth > maxHeight
+                    if (isOwner) {
+                        UserOwnProfileScreen(
+                            modifier = Modifier,
+                            profile = profile!!,
+                            recipes = recipes,
+                            canLoadMore = canLoadMore,
+                            isLandscape = isLandscape,
+                            userViewModel = userViewModel,
+                            onRecipeClick = onRecipeClick,
+                            onFavouritesClick = onFavouritesClick,
+                            onCompletedClick = onCompletedClick,
+                            onAddNewRecipeClick = onAddNewRecipeClick
+                        )
+                    } else {
+                        OtherUserProfileScreen(
+                            modifier = Modifier,
+                            profile = profile!!,
+                            recipes = recipes,
+                            canLoadMore = canLoadMore,
+                            isLandscape = isLandscape,
+                            userViewModel = userViewModel,
+                            onRecipeClick = onRecipeClick
+                        )
+                    }
+                }
+            }
+
         }
-        return
-    }
-
-    val recipes = allRecipes.take(userViewModel.visibleCount)
-    val canLoadMore = userViewModel.canLoadMore
-
-    BoxWithConstraints(
-        modifier = modifier.fillMaxSize()
-    ) {
-        val isLandscape = maxWidth > maxHeight
-        if (isOwner) {
-            UserOwnProfileScreen(
-                modifier = Modifier,
-                profile = profile!!,
-                recipes = recipes,
-                canLoadMore = canLoadMore,
-                isLandscape = isLandscape,
-                userViewModel = userViewModel,
-                onRecipeClick = onRecipeClick,
-                onEditRecipeClick = onEditRecipeClick,
-                onFavouritesClick = onFavouritesClick,
-                onCompletedClick = onCompletedClick,
-                onAddNewRecipeClick = onAddNewRecipeClick
-            )
-        } else if (userViewModel.profileId == null) {
-            GuestUserProfileScreen(
-                modifier = Modifier,
-                onLoginClick = onLoginClick,
-                onRegisterClick = onRegisterClick
-            )
-        } else {
-            OtherUserProfileScreen(
-                modifier = Modifier,
-                profile = profile!!,
-                recipes = recipes,
-                canLoadMore = canLoadMore,
-                isLandscape = isLandscape,
-                userViewModel = userViewModel,
-                onRecipeClick = onRecipeClick
-            )
-        }
-    }
+    )
 }
 
 @Composable
 fun UserOwnProfileScreen(
     modifier: Modifier = Modifier,
-    profile: UserProfileUiState,
+    profile: User,
     recipes: List<Recipe>,
     canLoadMore: Boolean,
     isLandscape: Boolean,
     userViewModel: UserProfileVM,
     onRecipeClick: (Recipe) -> Unit,
-    onEditRecipeClick: (String) -> Unit,
     onFavouritesClick: () -> Unit,
     onCompletedClick: () -> Unit,
     onAddNewRecipeClick: () -> Unit
@@ -162,14 +179,19 @@ fun UserOwnProfileScreen(
                         horizontalArrangement = Arrangement.spacedBy(24.dp),
                         verticalAlignment = Alignment.Top
                     ) {
-                        ProfileHeader(profile = profile, modifier = Modifier.weight(1f))
+                        ProfileHeader(
+                            modifier = Modifier.weight(1f),
+                            profile = profile,
+                            onPicClick = { userViewModel.showEnlargedPhoto = true })
 
                         AdditionalProfileInfo(profile = profile, modifier = Modifier.weight(1f))
                     }
                 }
             } else {
                 item {
-                    ProfileHeader(profile = profile)
+                    ProfileHeader(
+                        profile = profile,
+                        onPicClick = { userViewModel.showEnlargedPhoto = true })
                 }
 
                 item {
@@ -242,9 +264,6 @@ fun UserOwnProfileScreen(
                     OwnedRecipeListItem(
                         recipe = recipe,
                         onRecipeClick = onRecipeClick,
-                        onEditClick = { clickedRecipe ->
-                            onEditRecipeClick(clickedRecipe.id)
-                        },
                         onDeleteClick = {
                             recipeToDelete = it
                         }
@@ -275,13 +294,23 @@ fun UserOwnProfileScreen(
                 }
             )
         }
+
+        if (userViewModel.showEnlargedPhoto) {
+            ProfileImageDialog(
+                photoUrl = profile.profilePicUrl,
+                firstName = profile.firstName,
+                lastName = profile.lastName,
+                onDismiss = { userViewModel.showEnlargedPhoto = false }
+            )
+        }
     }
+
 }
 
 @Composable
 fun OtherUserProfileScreen(
     modifier: Modifier = Modifier,
-    profile: UserProfileUiState,
+    profile: User,
     recipes: List<Recipe>,
     canLoadMore: Boolean,
     isLandscape: Boolean,
@@ -325,13 +354,18 @@ fun OtherUserProfileScreen(
                         horizontalArrangement = Arrangement.spacedBy(24.dp),
                         verticalAlignment = Alignment.Top
                     ) {
-                        ProfileHeader(profile = profile, modifier = Modifier.weight(1f))
+                        ProfileHeader(
+                            profile = profile,
+                            modifier = Modifier.weight(1f),
+                            onPicClick = { userViewModel.showEnlargedPhoto = true })
 
                         AdditionalProfileInfo(profile = profile, modifier = Modifier.weight(1f))
                     }
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        ProfileHeader(profile = profile)
+                        ProfileHeader(
+                            profile = profile,
+                            onPicClick = { userViewModel.showEnlargedPhoto = true })
                         AdditionalProfileInfo(profile = profile)
                     }
                 }
@@ -385,13 +419,21 @@ fun OtherUserProfileScreen(
             }
         }
     }
+
+    if (userViewModel.showEnlargedPhoto) {
+        ProfileImageDialog(
+            photoUrl = profile.profilePicUrl,
+            firstName = profile.firstName,
+            lastName = profile.lastName,
+            onDismiss = { userViewModel.showEnlargedPhoto = false }
+        )
+    }
 }
 
 @Composable
 fun GuestUserProfileScreen(
     modifier: Modifier = Modifier,
     onLoginClick: () -> Unit,
-    onRegisterClick: () -> Unit,
 ) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
@@ -402,20 +444,13 @@ fun GuestUserProfileScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             StickerMessage(
-                stickerImage = "file:///android_asset/stickers/foodSticker.png",
+                stickerImage = "https://firebasestorage.googleapis.com/v0/b/g01-letmecook.firebasestorage.app/o/stickers%2FfoodSticker.png?alt=media&token=8a2741df-258d-4564-b8ad-75239e6f6838",
                 text = "Seems like you are not logged in. Join us and manage your profile!",
                 modifier = Modifier.fillMaxWidth()
             )
             CustomButton(
                 text = "Login",
                 onClick = onLoginClick,
-                modifier = Modifier.fillMaxWidth(),
-                widthFraction = 1f
-            )
-
-            CustomButton(
-                text = "Sign Up",
-                onClick = onRegisterClick,
                 modifier = Modifier.fillMaxWidth(),
                 widthFraction = 1f
             )

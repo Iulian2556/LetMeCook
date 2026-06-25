@@ -5,18 +5,24 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.camera.view.PreviewView
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
@@ -28,14 +34,19 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -44,26 +55,23 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.navigation
 import androidx.navigation.toRoute
-import com.example.letmecook.SessionManager
-import com.example.letmecook.domain.CultureRepository
-import com.example.letmecook.domain.DietaryRestrictionRepository
-import com.example.letmecook.domain.IngredientRepository
-import com.example.letmecook.domain.RecipeRepository
-import com.example.letmecook.domain.ReviewRepository
-import com.example.letmecook.domain.TipsRepository
-import com.example.letmecook.domain.TypeRepository
-import com.example.letmecook.domain.UserRepository
+import com.example.letmecook.data.auth.AuthState
+import com.example.letmecook.domain.AuthRepository
 import com.example.letmecook.ui.components.common.AppBottomBar
 import com.example.letmecook.ui.components.common.AppTopBar
 import com.example.letmecook.ui.components.common.CustomSnackbarHost
 import com.example.letmecook.ui.components.common.ProfileDrawerContent
-import com.example.letmecook.ui.homePage.HomePageRoute
+import com.example.letmecook.ui.components.notificationComponents.InAppNotificationPopup
 import com.example.letmecook.ui.screens.CameraScreen
+import com.example.letmecook.ui.screens.HomePageScreen
 import com.example.letmecook.ui.screens.NewRecipeProposalScreen
+import com.example.letmecook.ui.screens.NotificationsScreen
 import com.example.letmecook.ui.screens.RecipeListScreen
 import com.example.letmecook.viewmodel.HomePageVM
 import com.example.letmecook.viewmodel.NewRecipeVM
+import com.example.letmecook.viewmodel.NotificationsVM
 import com.example.letmecook.viewmodel.RecipeListVM
 import kotlinx.coroutines.launch
 
@@ -85,6 +93,12 @@ enum class AppDestination(
         unselectedIcon = Icons.Outlined.Book,
         contentDescription = "Recipes"
     ),
+    NOTIFICATIONS(
+        label = "Alerts",
+        selectedIcon = Icons.Filled.Notifications,
+        unselectedIcon = Icons.Outlined.Notifications,
+        contentDescription = "Notifications"
+    ),
     PROFILE(
         label = "Profile",
         selectedIcon = Icons.Filled.AccountCircle,
@@ -94,9 +108,10 @@ enum class AppDestination(
 
     fun getRoute(userId: String?): Any {
         return when (this) {
-            HOME -> HomeRoute
-            RECIPES -> RecipeListRoute()
-            PROFILE -> ProfileGraph(userId)
+            HOME -> HomeGraph
+            RECIPES -> RecipesGraph
+            NOTIFICATIONS -> NotificationsGraph
+            PROFILE -> ProfileTabGraph(userId)
         }
     }
 }
@@ -104,29 +119,40 @@ enum class AppDestination(
 @Composable
 fun AppNavigation(
     navController: NavHostController,
-    userRepository: UserRepository,
-    recipeRepository: RecipeRepository,
-    ingredientRepository: IngredientRepository,
-    tipsRepository: TipsRepository,
-    reviewsRepository: ReviewRepository,
-    cultureRepository: CultureRepository,
-    typeRepository: TypeRepository,
-    dietaryRestrictionRepository: DietaryRestrictionRepository,
     onOpenGallery: ((Uri) -> Unit) -> Unit,
     onStartCamera: (PreviewView) -> Unit,
-    onTakePhoto: ((Uri) -> Unit) -> Unit
+    onFlipCamera: (PreviewView) -> Unit,
+    onTakePhoto: ((Uri) -> Unit) -> Unit,
+    authRepository: AuthRepository,
 ) {
-    val navActions = remember(navController) {
-        AppNavigationActions(navController)
+    val authState by authRepository.authState.collectAsStateWithLifecycle()
+
+    if (authState is AuthState.Loading) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+        return
     }
+
+    val notificationsVM: NotificationsVM = viewModel(factory = NotificationsVM.Factory)
+    val unreadCount by notificationsVM.unreadCount.collectAsStateWithLifecycle()
+    val newNotificationPopup by notificationsVM.newNotificationPopup.collectAsStateWithLifecycle()
+
+    val userId = authState.userId
+    val navActions = remember(navController) { AppNavigationActions(navController) }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val isGuest by SessionManager.isGuestFlow.collectAsState(initial = SessionManager.isGuest)
-    val currentUserId by SessionManager.currentUserIdFlow.collectAsState(initial = SessionManager.currentUserId)
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
-    val onShowSnackbar: (String, String?) -> Unit = { message, action ->
+    var selectedTab by rememberSaveable {
+        mutableStateOf(AppDestination.HOME)
+    }
+
+    val onShowSnackbar: (String, String) -> Unit = { message, action ->
         scope.launch {
             snackbarHostState.showSnackbar(
                 message = message,
@@ -139,39 +165,106 @@ fun AppNavigation(
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = currentBackStackEntry?.destination
 
-    val selectedDestination = AppDestination.entries.find { dest ->
-        currentDestination?.hierarchy?.any { it.hasRoute(dest.getRoute(currentUserId)::class) } == true
+    val destinations = remember(authState) {
+        AppDestination.entries.filter {
+            if (authState is AuthState.AuthAsGuest) it != AppDestination.NOTIFICATIONS else true
+        }
     }
 
-    val showMenuIcon = remember(currentBackStackEntry, isGuest) {
-        if (isGuest) return@remember false
+    val selectedDestination = destinations.find { dest ->
+        currentDestination?.hierarchy?.any {
+            when (dest) {
+                AppDestination.HOME -> it.hasRoute<HomeGraph>()
+                AppDestination.RECIPES -> it.hasRoute<RecipesGraph>()
+                AppDestination.NOTIFICATIONS -> it.hasRoute<NotificationsGraph>()
+                AppDestination.PROFILE -> it.hasRoute<ProfileTabGraph>()
+            }
+        } == true
+    }
+
+    val showMenuIcon = remember(currentBackStackEntry, !authRepository.isLoggedIn) {
+        if (!authRepository.isLoggedIn) return@remember false
         val isOnMainProfile = currentDestination?.hasRoute<ProfileRoute>() == true
 
         if (isOnMainProfile) {
             try {
-                val profileScope = navController.getBackStackEntry<ProfileGraph>()
-                val profileGraph = profileScope.toRoute<ProfileGraph>()
-                profileGraph.userId == SessionManager.currentUserId
+                val profileScope = navController.getBackStackEntry<ProfileTabGraph>()
+                val profileGraph = profileScope.toRoute<ProfileTabGraph>()
+                profileGraph.userId == authRepository.currentUserId
             } catch (_: Exception) {
                 false
             }
         } else false
     }
+
     val showBottomBar = remember(currentBackStackEntry) {
         currentDestination?.hierarchy?.any {
             it.hasRoute<AuthGraph>() ||
                     it.hasRoute<EditRecipeRoute>() ||
                     it.hasRoute<CreateRecipeRoute>() ||
+                    it.hasRoute<DuplicateRecipeRoute>() ||
                     it.hasRoute<EditProfileRoute>() ||
                     it.hasRoute<CameraRoute>()
         } == false
     }
-    val showBackIcon = remember(currentBackStackEntry) {
-        navController.previousBackStackEntry != null &&
-                currentDestination?.hierarchy?.any {
-                    it.hasRoute<LoginRoute>() || it.hasRoute<HomeRoute>()
-                } == false
+
+    var forceShowBackIcon by remember { mutableStateOf(false) }
+
+    LaunchedEffect(currentDestination) {
+        forceShowBackIcon = false
+
+        val tabFromDestination = when {
+            currentDestination?.hierarchy?.any { it.hasRoute<HomeGraph>() } == true ->
+                AppDestination.HOME
+
+            currentDestination?.hierarchy?.any { it.hasRoute<RecipesGraph>() } == true ->
+                AppDestination.RECIPES
+
+            currentDestination?.hierarchy?.any { it.hasRoute<NotificationsGraph>() } == true ->
+                AppDestination.NOTIFICATIONS
+
+            currentDestination?.hierarchy?.any { it.hasRoute<ProfileTabGraph>() } == true ->
+                AppDestination.PROFILE
+
+            else -> null
+        }
+
+        tabFromDestination?.let {
+            selectedTab = it
+        }
     }
+
+    val showBackIcon = remember(currentBackStackEntry, forceShowBackIcon) {
+        val isMain = isMainDestination(currentDestination)
+
+        (navController.previousBackStackEntry != null && !isMain) ||
+                (currentDestination?.hasRoute<LoginRoute>() == true && forceShowBackIcon)
+    }
+
+    val currentRecipeId = remember(currentBackStackEntry) {
+        if (currentDestination?.hierarchy?.any { it.hasRoute<RecipeGraph>() } == true) {
+            try {
+                navController.getBackStackEntry<RecipeGraph>().toRoute<RecipeGraph>().recipeId
+            } catch (e: Exception) {
+                null
+            }
+        } else null
+    }
+    val currentRecipeAuthorId = remember(currentBackStackEntry) {
+        if (currentDestination?.hierarchy?.any { it.hasRoute<RecipeGraph>() } == true) {
+            try {
+                navController.getBackStackEntry<RecipeGraph>().toRoute<RecipeGraph>().authorId
+            } catch (e: Exception) {
+                null
+            }
+        } else null
+    }
+
+    val showEditIcon =
+        remember(currentRecipeAuthorId, authRepository.currentUserId, currentDestination) {
+            currentDestination?.hasRoute<RecipeDetailsRoute>() == true && currentRecipeAuthorId == authRepository.currentUserId
+        }
+
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
 
     BackHandler(enabled = drawerState.isOpen) {
@@ -194,69 +287,102 @@ fun AppNavigation(
                             navActions.goTo(MyReviewsRoute)
                             scope.launch { drawerState.close() }
                         },
+                        canChangePassword = authRepository.canChangePassword,
                         onChangePassword = {
                             navActions.goTo(ChangePasswordRoute)
                             scope.launch { drawerState.close() }
                         },
                         onLogout = {
                             scope.launch { drawerState.close() }
-                            SessionManager.setGuestMode(true)
-                            navActions.logout()
+                            scope.launch { authRepository.logOut() }
                         }
                     )
                 }
             }
         ) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    containerColor = MaterialTheme.colorScheme.background,
-                    topBar = {
-                        AppTopBar(
-                            showMenuIcon = showMenuIcon,
-                            onMenuClick = { scope.launch { drawerState.open() } },
-                            showBackIcon = showBackIcon,
-                            onBackClick = {
-                                backDispatcher?.onBackPressed()
-                            }
-                        )
-                    },
-                    bottomBar = {
-                        if (showBottomBar) {
-                            AppBottomBar(
-                                destinations = AppDestination.entries,
-                                selectedDestination = selectedDestination,
-                                onNavigate = { dest ->
-                                    navActions.navigateFromBottomBar(dest.getRoute(currentUserId), currentDestination)
+                Box {
+                    Scaffold(
+                        modifier = Modifier.fillMaxSize(),
+                        containerColor = MaterialTheme.colorScheme.background,
+                        topBar = {
+                            AppTopBar(
+                                showMenuIcon = showMenuIcon,
+                                onMenuClick = { scope.launch { drawerState.open() } },
+                                showEdit = showEditIcon,
+                                onEditClick = {
+                                    currentRecipeId?.let { navActions.goEditRecipe(it) }
                                 },
+                                showBackIcon = showBackIcon,
+                                onBackClick = {
+                                    backDispatcher?.onBackPressed()
+                                }
                             )
+                        },
+                        bottomBar = {
+                            if (showBottomBar) {
+                                AppBottomBar(
+                                    destinations = destinations,
+                                    selectedDestination = selectedTab,
+                                    onNavigate = { dest ->
+                                        val isReselection = selectedTab == dest
+                                        selectedTab = dest
+
+                                        if (dest == AppDestination.NOTIFICATIONS) {
+                                            notificationsVM.updateLastCheck()
+                                        }
+
+                                        if (isReselection) {
+                                            navActions.resetToRoot(
+                                                dest.getRoute(authRepository.currentUserId)
+                                            )
+                                        } else {
+                                            navActions.navigateFromBottomBar(
+                                                dest.getRoute(authRepository.currentUserId)
+                                            )
+                                        }
+                                    },
+                                    unreadCount = unreadCount
+                                )
+                            }
+                        },
+                        snackbarHost = {
+                            SnackbarHost(hostState = snackbarHostState) { data ->
+                                CustomSnackbarHost(
+                                    snackbarData = data
+                                )
+                            }
                         }
-                    },
-                    snackbarHost = {
-                        SnackbarHost(hostState = snackbarHostState) { data ->
-                            CustomSnackbarHost(
-                                snackbarData = data
-                            )
-                        }
+                    ) { innerPadding ->
+                        AppNavHost(
+                            navController = navController,
+                            navActions = navActions,
+                            authState = authState,
+                            authRepository = authRepository,
+                            notificationsVM = notificationsVM,
+                            onShowSnackbar = onShowSnackbar,
+                            onStartCamera = onStartCamera,
+                            onFlipCamera = onFlipCamera,
+                            onTakePhoto = onTakePhoto,
+                            onOpenGallery = onOpenGallery,
+                            currentDestination = currentDestination,
+                            onSetShowBackIcon = { forceShowBackIcon = it },
+                            onSelectTab = { selectedTab = it },
+                            modifier = Modifier.padding(innerPadding),
+                        )
                     }
-                ) { innerPadding ->
-                    AppNavHost(
-                        navController = navController,
-                        navActions = navActions,
-                        userRepository = userRepository,
-                        recipeRepository = recipeRepository,
-                        ingredientRepository = ingredientRepository,
-                        tipsRepository = tipsRepository,
-                        reviewsRepository = reviewsRepository,
-                        cultureRepository = cultureRepository,
-                        typeRepository = typeRepository,
-                        dietaryRestrictionRepository = dietaryRestrictionRepository,
-                        onShowSnackbar = onShowSnackbar,
-                        onStartCamera = onStartCamera,
-                        onTakePhoto = onTakePhoto,
-                        onOpenGallery = onOpenGallery,
-                        currentDestination = currentDestination,
-                        modifier = Modifier.padding(innerPadding),
+
+                    InAppNotificationPopup(
+                        notification = if (currentDestination?.hasRoute<NotificationsRoute>() == true) null else newNotificationPopup,
+                        onDismiss = { notificationsVM.dismissPopup() },
+                        onNotificationClick = { notification ->
+                            notificationsVM.markNotificationAsRead(notification)
+                            navActions.goViewRecipe(
+                                notification.recipeId,
+                                notification.author?.userId ?: ""
+                            )
+                        },
+                        modifier = Modifier.padding(top = 64.dp)
                     )
                 }
             }
@@ -268,27 +394,72 @@ fun AppNavigation(
 fun AppNavHost(
     navController: NavHostController,
     navActions: AppNavigationActions,
-    userRepository: UserRepository,
-    recipeRepository: RecipeRepository,
-    ingredientRepository: IngredientRepository,
-    tipsRepository: TipsRepository,
-    reviewsRepository: ReviewRepository,
-    cultureRepository: CultureRepository,
-    typeRepository: TypeRepository,
-    dietaryRestrictionRepository: DietaryRestrictionRepository,
+    authState: AuthState,
+    authRepository: AuthRepository,
+    notificationsVM: NotificationsVM,
     onShowSnackbar: (String, String) -> Unit,
     onStartCamera: (PreviewView) -> Unit,
+    onFlipCamera: (PreviewView) -> Unit,
     onTakePhoto: ((Uri) -> Unit) -> Unit,
     onOpenGallery: ((Uri) -> Unit) -> Unit,
     currentDestination: NavDestination?,
-    modifier: Modifier = Modifier
+    onSetShowBackIcon: (Boolean) -> Unit,
+    onSelectTab: (AppDestination) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+
+    val startDestination: Any = remember {
+        when (authState) {
+            is AuthState.Authenticated, is AuthState.AuthAsGuest -> HomeGraph
+            else -> AuthGraph
+        }
+    }
+
+    LaunchedEffect(authState) {
+        when (authState) {
+            is AuthState.Authenticated,
+            is AuthState.AuthAsGuest -> {
+                if (currentDestination?.hierarchy?.any { it.hasRoute<HomeGraph>() } != true) {
+                    navActions.goHomeAfterLogin()
+                }
+            }
+
+            is AuthState.Registering -> {
+                if (currentDestination?.hasRoute<SignupRoute>() != true) {
+                    navController.navigate(SignupRoute) {
+                        popUpTo(AuthGraph) {
+                            inclusive = false
+                            saveState = false
+                        }
+                        launchSingleTop = true
+                        restoreState = false
+                    }
+                }
+            }
+
+            is AuthState.Unauthenticated -> {
+                if (currentDestination?.hierarchy?.any { it.hasRoute<AuthGraph>() } != true) {
+                    navController.navigate(AuthGraph) {
+                        popUpTo(navController.graph.id) {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }
+                }
+            }
+
+            is AuthState.Loading -> Unit
+        }
+    }
+
     NavHost(
         navController = navController,
-        startDestination = AuthGraph,
+        startDestination = startDestination,
         enterTransition = {
             if (isMainDestination(initialState.destination) && isMainDestination(targetState.destination)) {
                 fadeIn(animationSpec = tween(400))
+            } else if (isMainDestination(targetState.destination)) {
+                EnterTransition.None
             } else {
                 slideIntoContainer(
                     towards = AnimatedContentTransitionScope.SlideDirection.Start,
@@ -299,6 +470,8 @@ fun AppNavHost(
         exitTransition = {
             if (isMainDestination(initialState.destination) && isMainDestination(targetState.destination)) {
                 fadeOut(animationSpec = tween(400))
+            } else if (isMainDestination(targetState.destination)) {
+                ExitTransition.None
             } else {
                 slideOutOfContainer(
                     towards = AnimatedContentTransitionScope.SlideDirection.Start,
@@ -328,98 +501,97 @@ fun AppNavHost(
         }
     ) {
         authGraph(
-            navActions,
-            setGuestMode = SessionManager::setGuestMode,
-            modifier = modifier
+            navActions = navActions,
+            onSetShowBackIcon = onSetShowBackIcon,
+            openGallery = onOpenGallery,
+            authState = authState,
+            onShowSnackbar = onShowSnackbar,
+            modifier = modifier,
         )
 
-        composable<HomeRoute> {
-            val homePageVM: HomePageVM = viewModel(
-                factory = HomePageVM.provideFactory(
-                    recipeRepository,
-                    userRepository
-                )
-            )
+        navigation<HomeGraph>(startDestination = HomeRoute) {
+            composable<HomeRoute> {
+                val homePageVM: HomePageVM = viewModel(factory = HomePageVM.Factory)
 
-            HomePageRoute(
-                vm = homePageVM,
-                onRecipeClick = { recipe ->
-                    navActions.goViewRecipe(recipe.id)
-                },
-                onCultureClick = { culture ->
-                    navActions.navigateFromBottomBar(RecipeListRoute(culture.name), currentDestination)
-                },
-                modifier = modifier
-            )
+                HomePageScreen(
+                    vm = homePageVM,
+                    modifier = modifier,
+                    onRecipeClick = { recipe ->
+                        navActions.goViewRecipe(recipe.id, recipe.author.userId)
+                    },
+                    onCultureClick = { culture ->
+                        onSelectTab(AppDestination.RECIPES)
+                        navActions.navigateToRecipesList(culture.name)
+                    },
+                )
+            }
+        }
+
+        navigation<RecipesGraph>(startDestination = RecipeListRoute()) {
+            composable<RecipeListRoute> { backStackEntry ->
+                val filterData = backStackEntry.toRoute<RecipeListRoute>()
+                val recipeListVM: RecipeListVM = viewModel(factory = RecipeListVM.Factory)
+
+                var isInitialized by rememberSaveable(filterData) { mutableStateOf(false) }
+
+                LaunchedEffect(filterData) {
+                    if (filterData.culture != null || !isInitialized) {
+                        recipeListVM.reset()
+                        recipeListVM.applyCultureFilter(culture = filterData.culture)
+                        isInitialized = true
+                    }
+                }
+
+                RecipeListScreen(
+                    viewModel = recipeListVM,
+                    onRecipeClick = { recipe ->
+                        navActions.goViewRecipe(
+                            recipe.id,
+                            recipe.author.userId
+                        )
+                    },
+                    modifier = modifier
+                )
+            }
+        }
+
+        navigation<NotificationsGraph>(startDestination = NotificationsRoute) {
+            composable<NotificationsRoute> {
+                NotificationsScreen(
+                    vm = notificationsVM,
+                    onNotificationClick = { recipeId, authorId ->
+                        navActions.goViewRecipe(recipeId, authorId)
+                    },
+                    modifier = modifier
+                )
+            }
         }
 
         profileGraph(
             navActions = navActions,
-            userRepository = userRepository,
-            recipeRepository = recipeRepository,
-            ingredientRepository = ingredientRepository,
-            reviewRepository = reviewsRepository,
-            cultureRepository = cultureRepository,
-            typeRepository = typeRepository,
-            dietaryRestrictionRepository = dietaryRestrictionRepository,
+            authRepository = authRepository,
+            onShowSnackbar = onShowSnackbar,
             openGallery = onOpenGallery,
-            onTakePhoto = onTakePhoto,
+            modifier = modifier
+        )
+
+        userProfileGraph(
+            navActions = navActions,
+            authRepository = authRepository,
+            onShowSnackbar = onShowSnackbar,
+            openGallery = onOpenGallery,
             modifier = modifier
         )
 
         recipeGraph(
-            navActions,
-            recipeRepository = recipeRepository,
-            reviewsRepository = reviewsRepository,
-            tipsRepository = tipsRepository,
-            userRepository = userRepository,
-            onShowSnackbar = onShowSnackbar,
+            navActions = navActions,
             onOpenGallery = onOpenGallery,
+            onShowSnackbar = onShowSnackbar,
             modifier = modifier
         )
 
-        composable<RecipeListRoute> { backStackEntry ->
-            val parentEntry = remember(backStackEntry) {
-                navActions.navController.getBackStackEntry<RecipeListRoute>()
-            }
-            val filterData = parentEntry.toRoute<RecipeListRoute>()
-
-            val recipeListVM: RecipeListVM = viewModel(
-                factory = RecipeListVM.provideFactory(
-                    recipeRepository,
-                    ingredientRepository,
-                    userRepository,
-                    cultureRepository,
-                    typeRepository,
-                    dietaryRestrictionRepository
-                )
-            )
-
-            LaunchedEffect(filterData) {
-                recipeListVM.reset()
-                recipeListVM.applyFilters(
-                    culture = filterData.culture
-                )
-            }
-
-            RecipeListScreen(
-                viewModel = recipeListVM,
-                onRecipeClick = { recipe -> navActions.goViewRecipe(recipe.id) },
-                modifier = modifier
-            )
-        }
-
         composable<CreateRecipeRoute> { backStackEntry ->
-            val newRecipeVM: NewRecipeVM = viewModel(
-                factory = NewRecipeVM.provideFactory(
-                    recipeRepository,
-                    ingredientRepository,
-                    userRepository,
-                    cultureRepository,
-                    typeRepository,
-                    dietaryRestrictionRepository
-                )
-            )
+            val newRecipeVM: NewRecipeVM = viewModel(factory = NewRecipeVM.Factory)
 
             val cameraPhotoUri = backStackEntry.savedStateHandle.get<String>("photoUri")
             LaunchedEffect(cameraPhotoUri) {
@@ -429,68 +601,53 @@ fun AppNavHost(
                 }
             }
 
-            LaunchedEffect(Unit) {
-                newRecipeVM.startCreate()
-            }
-
             NewRecipeProposalScreen(
                 vm = newRecipeVM,
-                onGalleryClick = {
-                    onOpenGallery { uri ->
-                        newRecipeVM.onImageChange(uri.toString())
-                    }
-                },
+                onGalleryClick = { onOpenGallery { uri -> newRecipeVM.onImageChange(uri.toString()) } },
                 onCameraClick = { navActions.goTo(CameraRoute) },
-                onSuccess = {
-                    newRecipeVM.resetState()
-                    navActions.goBack()
-                    onShowSnackbar("Recipe successfully created!", "1")
-                },
-                onError = { message -> onShowSnackbar(message, "3") },
+                onShowSnackbar = onShowSnackbar,
                 onBack = { navActions.goBack() },
                 modifier = modifier
             )
         }
 
         composable<EditRecipeRoute> { backStackEntry ->
-            val editRoute: EditRecipeRoute = backStackEntry.toRoute()
-            val newRecipeVM: NewRecipeVM = viewModel(
-                factory = NewRecipeVM.provideFactory(
-                    recipeRepository,
-                    ingredientRepository,
-                    userRepository,
-                    cultureRepository,
-                    typeRepository,
-                    dietaryRestrictionRepository
-                )
-            )
+            val editRecipeVM: NewRecipeVM = viewModel(factory = NewRecipeVM.Factory)
 
             val cameraPhotoUri = backStackEntry.savedStateHandle.get<String>("photoUri")
             LaunchedEffect(cameraPhotoUri) {
                 cameraPhotoUri?.let {
-                    newRecipeVM.onImageChange(it)
+                    editRecipeVM.onImageChange(it)
                     backStackEntry.savedStateHandle.remove<String>("photoUri")
                 }
             }
 
-            LaunchedEffect(editRoute.recipeId) {
-                newRecipeVM.startEdit(editRoute.recipeId)
+            NewRecipeProposalScreen(
+                vm = editRecipeVM,
+                onGalleryClick = { onOpenGallery { uri -> editRecipeVM.onImageChange(uri.toString()) } },
+                onCameraClick = { navActions.goTo(CameraRoute) },
+                onShowSnackbar = onShowSnackbar,
+                onBack = { navActions.goBack() },
+                modifier = modifier
+            )
+        }
+
+        composable<DuplicateRecipeRoute> { backStackEntry ->
+            val duplicateRecipeVM: NewRecipeVM = viewModel(factory = NewRecipeVM.Factory)
+
+            val cameraPhotoUri = backStackEntry.savedStateHandle.get<String>("photoUri")
+            LaunchedEffect(cameraPhotoUri) {
+                cameraPhotoUri?.let {
+                    duplicateRecipeVM.onImageChange(it)
+                    backStackEntry.savedStateHandle.remove<String>("photoUri")
+                }
             }
 
             NewRecipeProposalScreen(
-                vm = newRecipeVM,
-                onGalleryClick = {
-                    onOpenGallery { uri ->
-                        newRecipeVM.onImageChange(uri.toString())
-                    }
-                },
+                vm = duplicateRecipeVM,
+                onGalleryClick = { onOpenGallery { uri -> duplicateRecipeVM.onImageChange(uri.toString()) } },
                 onCameraClick = { navActions.goTo(CameraRoute) },
-                onSuccess = {
-                    newRecipeVM.resetState()
-                    navActions.goBack()
-                    onShowSnackbar("Recipe successfully updated!", "1")
-                },
-                onError = { message -> onShowSnackbar(message, "3") },
+                onShowSnackbar = onShowSnackbar,
                 onBack = { navActions.goBack() },
                 modifier = modifier
             )
@@ -499,6 +656,7 @@ fun AppNavHost(
         composable<CameraRoute> {
             CameraScreen(
                 onStartCamera = onStartCamera,
+                onFlipCamera = onFlipCamera,
                 onTakePhoto = {
                     onTakePhoto { uri ->
                         navController.previousBackStackEntry
@@ -514,7 +672,15 @@ fun AppNavHost(
 }
 
 private fun isMainDestination(destination: NavDestination?): Boolean {
-    return destination?.hierarchy?.any {
-        it.hasRoute<HomeRoute>() || it.hasRoute<RecipeListRoute>() || it.hasRoute<ProfileRoute>()
-    } == true
+    if (destination == null) return false
+
+    val isOwnProfileMain =
+        destination.hasRoute<ProfileRoute>() &&
+                destination.hierarchy.any { it.hasRoute<ProfileTabGraph>() } &&
+                destination.hierarchy.none { it.hasRoute<UserProfileGraph>() }
+
+    return destination.hasRoute<HomeRoute>() ||
+            destination.hasRoute<RecipeListRoute>() ||
+            destination.hasRoute<NotificationsRoute>() ||
+            isOwnProfileMain
 }
