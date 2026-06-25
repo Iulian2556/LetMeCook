@@ -9,6 +9,8 @@ data class Tip(
     val recipeId: String = "",
     val userId: String = "",
     val userName: String = "",
+    val firstName: String = "",
+    val lastName: String = "",
     val userAvatar: String = "",
     val content: String = "",
     val createdAt: Long = 0L

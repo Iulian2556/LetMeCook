@@ -1,21 +1,25 @@
 package com.example.letmecook.viewmodel
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.letmecook.SessionManager
 import com.example.letmecook.data.ingredient.Ingredient
-import com.example.letmecook.data.User
 import com.example.letmecook.data.recipe.Recipe
 import com.example.letmecook.data.recipe.RecipeAuthor
-import com.example.letmecook.data.user.UserRepositoryImpl
+import com.example.letmecook.data.user.User
+import com.example.letmecook.domain.CultureRepository
+import com.example.letmecook.domain.DietaryRestrictionRepository
 import com.example.letmecook.domain.IngredientRepository
 import com.example.letmecook.domain.RecipeRepository
+import com.example.letmecook.domain.TypeRepository
 import com.example.letmecook.domain.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -25,42 +29,57 @@ class NewRecipeVM(
     private val recipeRepository: RecipeRepository,
     private val ingredientRepository: IngredientRepository,
     private val userRepository: UserRepository,
+    private val cultureRepository: CultureRepository,
+    private val typeRepository: TypeRepository,
+    private val dietaryRestrictionRepository: DietaryRestrictionRepository
 ) : ViewModel() {
     private var mode: RecipeFormMode = RecipeFormMode.Create
 
-    // stato UI: ricetta vuota
     private val _currentUser = MutableStateFlow<User?>(null)
 
     private val _recipe = MutableStateFlow(Recipe())
     val recipe = _recipe.asStateFlow()
 
+    private var _initialRecipe = MutableStateFlow<Recipe?>(null)
+
     private val _errors = MutableStateFlow(RecipeErrors())
-    val errors = _errors.asStateFlow()
 
     private val _ingredientSearchText = MutableStateFlow("")
     val ingredientSearchText = _ingredientSearchText.asStateFlow()
 
-    private val _showImageDialog = MutableStateFlow(false)
-    val showImageDialog = _showImageDialog.asStateFlow()
+    val hasUnsavedChanges: StateFlow<Boolean> = combine(
+        _recipe,
+        _initialRecipe
+    ) { currentRecipe, initialRecipe ->
+        initialRecipe != null && currentRecipe != initialRecipe
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = false
+    )
 
     init {
-        loadCurrentUser()
+        observeCurrentUser()
     }
 
-    private fun loadCurrentUser() {
+    private fun observeCurrentUser() {
         viewModelScope.launch {
-            val user = userRepository.getUserById(SessionManager.CURRENT_LOGGED_IN_USER_ID)
-            _currentUser.value = user
-            user?.let { u ->
-                _recipe.update { current ->
-                    current.copy(
-                        author = RecipeAuthor(
-                            userId = u.id,
-                            firstName = u.firstName,
-                            lastName = u.lastName,
-                            profilePicUrl = u.profilePicUrl
-                        )
-                    )
+            SessionManager.currentUserIdFlow.collect { userId ->
+                val user = userRepository.getUserById(userId)
+                _currentUser.value = user
+                user?.let { u ->
+                    if (mode == RecipeFormMode.Create) {
+                        _recipe.update { current ->
+                            current.copy(
+                                author = RecipeAuthor(
+                                    userId = u.id,
+                                    firstName = u.firstName,
+                                    lastName = u.lastName,
+                                    profilePicUrl = u.profilePicUrl
+                                )
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -68,15 +87,24 @@ class NewRecipeVM(
 
     fun resetState() {
         _recipe.value = Recipe()
+        _initialRecipe.value = null
         _errors.value = RecipeErrors()
         _ingredientSearchText.value = ""
-        _showImageDialog.value = false
-        loadCurrentUser()
+        // Re-apply current user to a fresh recipe if in Create mode
+        _currentUser.value?.let { u ->
+            _recipe.update { current ->
+                current.copy(
+                    author = RecipeAuthor(
+                        userId = u.id,
+                        firstName = u.firstName,
+                        lastName = u.lastName,
+                        profilePicUrl = u.profilePicUrl
+                    )
+                )
+            }
+        }
     }
-
-    fun onOpenImageDialog() { _showImageDialog.value = true }
-    fun onCloseImageDialog() { _showImageDialog.value = false }
-
+    
     // stream per gli ingredienti dal db
     val availableIngredients: StateFlow<List<Ingredient>> = ingredientRepository.getAllIngredients()
         .stateIn(
@@ -98,17 +126,17 @@ class NewRecipeVM(
         _ingredientSearchText.value = newText
     }
 
-    val allDietaryOptions = sortedSetOf("Vegan", "Vegetarian", "Halal")
-    val allTypeOptions = sortedSetOf("Appetizer", "Pasta", "Meat", "Fish", "Soup", "Dessert")
-    val allCultureOptions = sortedSetOf("Indian", "French", "Italian", "Spanish", "British", "Mexican", "Japanese")
+    val allDietaryOptions: StateFlow<Set<String>> = dietaryRestrictionRepository.getAllDietaryRestrictions()
+        .map { list -> list.map { it.name }.toSortedSet() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
-    val availableImages = listOf(
-        "file:///android_asset/Pasta-Carbonara-Recipe.jpg",
-        "file:///android_asset/cheesecake.jpeg",
-        "file:///android_asset/cotolettaConInsalata.jpeg",
-        "file:///android_asset/frittata.jpeg",
-        "file:///android_asset/Pollo-glassato-alla-birra.jpg"
-    )
+    val allTypeOptions: StateFlow<Set<String>> = typeRepository.getAllTypes()
+        .map { list -> list.map { it.name }.toSortedSet() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+
+    val allCultureOptions: StateFlow<Set<String>> = cultureRepository.getAllCultures()
+        .map { list -> list.map { it.name }.toSortedSet() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
     val isEditMode: Boolean
         get() = mode is RecipeFormMode.Edit
@@ -188,7 +216,6 @@ class NewRecipeVM(
 
     fun onImageChange(newUri: String) {
         _recipe.update { it.copy(image = newUri) }
-        _showImageDialog.value = false
         if (newUri.isNotBlank()) {
             _errors.update { it.copy(imageError = null) }
         }
@@ -348,7 +375,7 @@ class NewRecipeVM(
                         recipeRepository.updateRecipe(finalRecipe)
                     }
                 }
-
+                _initialRecipe.value = null
                 onSuccess()
             }
         } else {
@@ -361,7 +388,6 @@ class NewRecipeVM(
         mode = RecipeFormMode.Create
         _errors.value = RecipeErrors()
         _ingredientSearchText.value = ""
-        _showImageDialog.value = false
 
         val user = _currentUser.value
 
@@ -375,13 +401,13 @@ class NewRecipeVM(
                 )
             } ?: RecipeAuthor()
         )
+        _initialRecipe.value = _recipe.value.copy()
     }
 
     fun startEdit(recipeId: String) {
         mode = RecipeFormMode.Edit(recipeId)
         _errors.value = RecipeErrors()
         _ingredientSearchText.value = ""
-        _showImageDialog.value = false
 
         loadRecipeForEditing(recipeId)
     }
@@ -391,6 +417,7 @@ class NewRecipeVM(
 
         if (existingRecipe != null) {
             _recipe.value = existingRecipe
+            _initialRecipe.value = existingRecipe.copy()
         } else {
             throw NullPointerException()
         }
@@ -400,11 +427,20 @@ class NewRecipeVM(
         fun provideFactory(
             recipeRepository: RecipeRepository,
             ingredientRepository: IngredientRepository,
-            userRepository: UserRepository
-        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return NewRecipeVM(recipeRepository, ingredientRepository, userRepository) as T
+            userRepository: UserRepository,
+            cultureRepository: CultureRepository,
+            typeRepository: TypeRepository,
+            dietaryRestrictionRepository: DietaryRestrictionRepository
+        ) = viewModelFactory {
+            initializer {
+                NewRecipeVM(
+                    recipeRepository,
+                    ingredientRepository,
+                    userRepository,
+                    cultureRepository,
+                    typeRepository,
+                    dietaryRestrictionRepository
+                )
             }
         }
     }

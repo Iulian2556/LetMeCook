@@ -1,5 +1,6 @@
 package com.example.letmecook.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,54 +11,151 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.letmecook.data.recipe.Recipe
-import com.example.letmecook.ui.common.CustomButton
-import com.example.letmecook.ui.common.CustomOutlinedButton
-import com.example.letmecook.ui.editComponents.ChipSelectionGroup
-import com.example.letmecook.ui.editComponents.IngredientQuantitiesSection
-import com.example.letmecook.ui.editComponents.LabeledDropDown
-import com.example.letmecook.ui.editComponents.LabeledTextField
-import com.example.letmecook.ui.editComponents.SearchableAddGroup
-import com.example.letmecook.ui.editComponents.StyledTextField
-import com.example.letmecook.ui.newRecipeProposal.ImageSelectionDialog
-import com.example.letmecook.ui.newRecipeProposal.PreparationTimeSlider
-import com.example.letmecook.ui.newRecipeProposal.SetImageSection
-import com.example.letmecook.ui.newRecipeProposal.StoringOptionButton
-import com.example.letmecook.ui.recipedetails.RecipeDuplicatedSection
+import com.example.letmecook.ui.components.common.CustomButton
+import com.example.letmecook.ui.components.common.CustomDialog
+import com.example.letmecook.ui.components.common.CustomOutlinedButton
+import com.example.letmecook.ui.components.editComponents.ChipSelectionGroup
+import com.example.letmecook.ui.components.editComponents.IngredientQuantitiesSection
+import com.example.letmecook.ui.components.editComponents.LabeledDropDown
+import com.example.letmecook.ui.components.editComponents.LabeledTextField
+import com.example.letmecook.ui.components.editComponents.SearchableAddGroup
+import com.example.letmecook.ui.components.editComponents.StyledTextField
+import com.example.letmecook.ui.components.newRecipeProposalComponents.PreparationTimeSlider
+import com.example.letmecook.ui.components.newRecipeProposalComponents.SetImageSection
+import com.example.letmecook.ui.components.newRecipeProposalComponents.StoringOptionButton
+import com.example.letmecook.ui.components.recipedetails.RecipeDuplicatedSection
 import com.example.letmecook.viewmodel.NewRecipeVM
+import androidx.compose.runtime.collectAsState
 
 // onSuccess viene eseguita quando passa la validazione dei vari campi
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NewRecipeProposalScreen(
     vm: NewRecipeVM,
+    onGalleryClick: () -> Unit,
+    onCameraClick: () -> Unit,
     onSuccess: () -> Unit,
     onError: (String) -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val recipe by vm.recipe.collectAsState()
-    val ingredientSearchText by vm.ingredientSearchText.collectAsState()
-    val allIngredientsNames by vm.allIngredientsNames.collectAsState()
+    val recipe by vm.recipe.collectAsStateWithLifecycle()
+    val ingredientSearchText by vm.ingredientSearchText.collectAsStateWithLifecycle()
+    val allIngredientsNames by vm.allIngredientsNames.collectAsStateWithLifecycle()
+    val hasUnsavedChanges by vm.hasUnsavedChanges.collectAsStateWithLifecycle()
+    val allDietaryOptions by vm.allDietaryOptions.collectAsState()
+    val allTypeOptions by vm.allTypeOptions.collectAsState()
+    val allCultureOptions by vm.allCultureOptions.collectAsState()
 
-    val showImageDialog by vm.showImageDialog.collectAsState()
-    val scope = rememberCoroutineScope()
+    var showBottomSheet by remember { mutableStateOf(false) }
+    var showBackDialog by remember { mutableStateOf(false) }
 
-    if (showImageDialog) {
-        ImageSelectionDialog(
-            images = vm.availableImages,
-            onDismiss = { vm.onCloseImageDialog() },
-            onImageSelected = { uri -> vm.onImageChange(uri) }
+    BackHandler(enabled = hasUnsavedChanges) {
+        showBackDialog = true
+    }
+
+    if (showBackDialog) {
+        CustomDialog(
+            onDismiss = { showBackDialog = false },
+            onDiscard = { showBackDialog = false },
+            onConfirm = {
+                showBackDialog = false
+                showBottomSheet = false
+                vm.resetState()
+                onBack()
+            },
+            title = "Unsaved changes",
+            text = "If you leave without saving your changes, they will be lost.",
+            confirmButtonText = "Discard",
+            dismissButtonText = "Cancel"
         )
+    }
+
+    if (showBottomSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showBottomSheet = false },
+            scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 32.dp)
+            ) {
+                Text(
+                    text = "Update Recipe Picture",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(16.dp)
+                )
+                ListItem(
+                    headlineContent = { Text("Select from Gallery") },
+                    leadingContent = {
+                        Icon(
+                            Icons.Default.PhotoLibrary,
+                            contentDescription = null
+                        )
+                    },
+                    modifier = Modifier.clickable {
+                        showBottomSheet = false
+                        onGalleryClick()
+                    }
+                )
+
+                ListItem(
+                    headlineContent = { Text("Take a Picture") },
+                    leadingContent = {
+                        Icon(
+                            Icons.Default.CameraAlt,
+                            contentDescription = null
+                        )
+                    },
+                    modifier = Modifier.clickable {
+                        showBottomSheet = false
+                        onCameraClick()
+                    }
+                )
+
+                if (recipe.image.isNotBlank()) {
+                    ListItem(
+                        headlineContent = {
+                            Text(
+                                "Remove Picture",
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        },
+                        leadingContent = {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        },
+                        modifier = Modifier.clickable {
+                            showBottomSheet = false
+                            vm.onImageChange("")
+                        }
+                    )
+                }
+            }
+        }
     }
 
     Column(
@@ -69,7 +167,7 @@ fun NewRecipeProposalScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // immagine della ricetta
-        SetImageSection(imageUri = recipe.image, onImageClick = { vm.onOpenImageDialog() })
+        SetImageSection(imageUri = recipe.image, onImageClick = { showBottomSheet = true })
 
         val originalAuthor = recipe.originalAuthor
         if (originalAuthor != null) {
@@ -190,7 +288,7 @@ fun NewRecipeProposalScreen(
         )
         ChipSelectionGroup(
             title = "Dietary Restrictions",
-            items = vm.allDietaryOptions,
+            items = allDietaryOptions,
             selectedItems = recipe.dietaryRestrictions.toSet(),
             onItemToggle = { vm.toggleDietaryRestriction(it) },
             itemContent = { name ->
@@ -202,7 +300,7 @@ fun NewRecipeProposalScreen(
         )
         ChipSelectionGroup(
             title = "Type",
-            items = vm.allTypeOptions,
+            items = allTypeOptions,
             selectedItems = if (recipe.type.isBlank()) emptySet() else setOf(recipe.type),
             onItemToggle = { vm.onTypeChange(it) },
             itemContent = { name ->
@@ -214,7 +312,7 @@ fun NewRecipeProposalScreen(
         )
         ChipSelectionGroup(
             title = "Culture",
-            items = vm.allCultureOptions,
+            items = allCultureOptions,
             selectedItems = if (recipe.culture.isBlank()) emptySet() else setOf(recipe.culture),
             onItemToggle = { vm.onCultureChange(it) },
             itemContent = { name ->
@@ -260,7 +358,7 @@ fun NewRecipeProposalScreen(
                             .clickable { vm.removeStep(index) }
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Delete,
+                            imageVector = Icons.Default.Delete,
                             contentDescription = "Delete step",
                             tint = MaterialTheme.colorScheme.primary
                         )

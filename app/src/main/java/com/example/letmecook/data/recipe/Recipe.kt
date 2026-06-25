@@ -26,14 +26,29 @@ data class Recipe(
     val ingredients: List<Ingredient> = emptyList(),
     val steps: List<String> = emptyList(),
     val lastTips: List<Tip> = emptyList(),
-    val lastReviews: List<Review> = emptyList()
+    val lastReviews: List<Review> = emptyList(),
+    val numStars: Double = 0.0,
+    val numReviews: Int = 0
 ) {
 
     val rating: Float
         get() {
-            if (lastReviews.isEmpty()) return 0f
-            return lastReviews.sumOf { it.rating }.toFloat() / lastReviews.size
+            if (numReviews == 0) return 0f
+            return (numStars / numReviews).toFloat()
         }
+
+    fun toCompactRecipe(): CompactRecipe {
+        return CompactRecipe(
+            id = id,
+            title = title,
+            author = author,
+            image = image,
+            costRange = costRange,
+            prepMinTime = prepMinTime,
+            numStars = numStars,
+            numReviews = numReviews
+        )
+    }
 
     enum class DifficultyLevel(val dbValue: Int, val uiLabel: String) {
         EASY(0, "Easy"),

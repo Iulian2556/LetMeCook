@@ -9,19 +9,13 @@ const val DEF_SERVING: Int = 1
 data class FilterState(
     val costRanges: Set<Recipe.CostLevel> = emptySet(),
     val difficulties: Set<Recipe.DifficultyLevel> = emptySet(),
-    val dietaryRestrictions: Set<String> = emptySet(),
-    val types: Set<String> = emptySet(),
-    val cultures: Set<String> = emptySet(),
     val storingOptions: Set<Recipe.StoringOption> = emptySet(),
 
     val timeRange: ClosedFloatingPointRange<Float> = 0f..360f,
     val stars: Set<Int> = emptySet(),
     val servings: Int = 1,
 
-    val ingredientSearchText: String = "",
-    val ingredients: Set<String> = emptySet(),
-    val allergySearchText: String = "",
-    val allergies: Set<String> = emptySet(),
+    val preferences: PreferenceState = PreferenceState()
 ) {
     val allowedDifficultyInts: Set<Int> = difficulties.map { it.dbValue }.toSet()
     val allowedCostInts: Set<Int> = costRanges.map { it.dbValue }.toSet()
@@ -35,17 +29,17 @@ data class FilterState(
 
         costRanges.forEach { filters.add(ActiveFilter.Cost(it)) }
         difficulties.forEach { filters.add(ActiveFilter.Difficulty(it)) }
-        dietaryRestrictions.forEach { filters.add(ActiveFilter.Dietary(it)) }
-        types.forEach { filters.add(ActiveFilter.Type(it)) }
-        cultures.forEach { filters.add(ActiveFilter.Culture(it)) }
+        preferences.dietaryRestrictions.forEach { filters.add(ActiveFilter.Dietary(it)) }
+        preferences.types.forEach { filters.add(ActiveFilter.Type(it)) }
+        preferences.cultures.forEach { filters.add(ActiveFilter.Culture(it)) }
         storingOptions.forEach { filters.add(ActiveFilter.Storing(it)) }
 
         if (timeRange != defaultTimeRange) filters.add(ActiveFilter.Time(timeRange))
         stars.forEach { filters.add(ActiveFilter.Stars(it)) }
         if (servings != defaultServings) filters.add(ActiveFilter.Servings(servings))
 
-        ingredients.forEach { filters.add(ActiveFilter.ToggleIngredients(it)) }
-        allergies.forEach { filters.add(ActiveFilter.ToggleAllergies(it)) }
+        preferences.ingredients.forEach { filters.add(ActiveFilter.ToggleIngredients(it)) }
+        preferences.allergies.forEach { filters.add(ActiveFilter.ToggleAllergies(it)) }
 
         return filters
     }
@@ -54,28 +48,13 @@ data class FilterState(
 data class FilterOptions(
     val costRanges: Set<Recipe.CostLevel> = Recipe.CostLevel.entries.toSet(),
     val difficulties: Set<Recipe.DifficultyLevel> = Recipe.DifficultyLevel.entries.toSet(),
-    val dietaryRestrictions: Set<String> = sortedSetOf("Vegan", "Vegetarian", "Halal"),
-    val types: Set<String> = sortedSetOf("Appetizer", "Pasta", "Meat", "Fish", "Soup", "Dessert"),
-    val cultures: Set<String> = sortedSetOf(
-        "Indian", "French", "Italian", "Spanish",
-        "British", "Mexican", "Japanese"
-    ),
     val storingOptions: Set<Recipe.StoringOption> = Recipe.StoringOption.entries.toSet(),
 
     val timeRange: ClosedFloatingPointRange<Float> = DEF_TIME_RANGE,
     val stars: Set<Int> = (1..5).toSet(),
     val servings: Int = DEF_SERVING,
-    
-    val ingredients: Set<String> = emptySet(),
-    val allergies: Set<String> = sortedSetOf(
-        "Milk", "Celiac", "Peanuts", "Eggs", "Fish", "Shellfish",
-        "Tree Nuts", "Wheat", "Soy", "Sesame", "Mustard", "Celery",
-        "Lupin", "Molluscs", "Sulphites", "Butter"
-    ),
 
-    // TODO: take the most common one
-    val suggestedIngredients: Set<String> = emptySet(),
-    val suggestedAllergies: Set<String> = sortedSetOf("Onion", "Garlic", "Eggs"),
+    val preferenceOptions: PreferenceOptions = PreferenceOptions(),
 )
 
 sealed class ActiveFilter {
@@ -98,6 +77,7 @@ sealed class ActiveFilter {
     object ResetTime : ActiveFilter()
     object ResetServings : ActiveFilter()
     object ClearAll : ActiveFilter()
+    object ApplyUserPreferences : ActiveFilter()
 }
 
 enum class SortOrder(val uiLabel: String) {

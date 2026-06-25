@@ -9,6 +9,8 @@ data class Review(
     val recipeId: String = "",
     val userId: String = "",
     val userName: String = "",
+    val firstName: String = "",
+    val lastName: String = "",
     val userAvatar: String = "",
     val rating: Int = 0,
     val comment: String = "",

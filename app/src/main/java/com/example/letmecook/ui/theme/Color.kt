@@ -32,3 +32,12 @@ val InfoColor = Color(0xFF484848)
 val SuccessColor = Color(0xFF00B409)
 val WarningColor = Color(0xFFDEC000)
 val ErrorColor = Color(0xFFD20000)
+val StorageDisclaimerColor = Color(0xFF56EEFF)
+
+val homeCulturePastelColors = listOf(
+    Color(0xFFDCEB7C),
+    Color(0xFF8EDDEA),
+    Color(0xFFE88B8B),
+    Color(0xFFFFD9A8),
+    Color(0xFFCDB8FF)
+)

@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
-
+import kotlinx.coroutines.flow.update
 class TipRepositoryImpl : TipsRepository {
 
     private val tipBook = Paper.book("tips")
@@ -27,7 +27,9 @@ class TipRepositoryImpl : TipsRepository {
 
     override suspend fun addTip(tip: Tip) {
         tipBook.write(tip.id, tip)
-        _tip.value = loadTipsFromDb()
+        _tip.update { currentList ->
+            currentList + tip
+        }
     }
 
 }

@@ -1,6 +1,7 @@
 package com.example.letmecook.ui.profile
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,11 +23,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
+import coil3.compose.SubcomposeAsyncImage
+import com.example.letmecook.ui.components.common.CustomIconButton
+import com.example.letmecook.ui.theme.RedPrimary
 
 @Composable
 fun ProfileHeader(
@@ -37,7 +43,8 @@ fun ProfileHeader(
     ) {
         ProfilePic(
             photoUrl = profile.profilePicUrl,
-            fullName = profile.fullName,
+            firstName = profile.firstName,
+            lastName = profile.lastName,
             size = 100
         )
 
@@ -54,42 +61,56 @@ fun ProfileHeader(
 fun ProfilePic(
     modifier: Modifier = Modifier,
     photoUrl: String?,
-    fullName: String,
-    size: Int = 100
+    firstName: String,
+    lastName: String,
+    size: Int = 100,
+    onClick: (() -> Unit)? = null
 ) {
-    if (photoUrl.isNullOrBlank()) {
-        val initials = fullName
-            .trim()
-            .split(" ")
-            .filter { it.isNotBlank() }
-            .take(2)
-            .joinToString("") { it.first().uppercase() }
+    val initials: String = (if (firstName.isNotEmpty()) firstName.first().uppercase() else "") +
+            (if (lastName.isNotEmpty()) lastName.first().uppercase() else "")
 
+    val clickableModifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+
+    val placeholder = @Composable {
         Box(
             modifier = modifier
                 .size(size.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondaryContainer),
+                .then(clickableModifier)
+                .background(RedPrimary),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = initials,
                 color = Color.White,
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = (size / 3).sp)
             )
         }
+    }
+
+    if (photoUrl.isNullOrBlank()) {
+        placeholder()
     } else {
-        AsyncImage(
-            model = "file:///android_asset/${photoUrl}.jpg",
+        val model = if (photoUrl.startsWith("content://") || photoUrl.startsWith("file://")) {
+            photoUrl
+        } else {
+            "file:///android_asset/users/${photoUrl}.jpg"
+        }
+
+        SubcomposeAsyncImage(
+            model = model,
             contentDescription = "Profile Picture",
             contentScale = ContentScale.Crop,
             modifier = modifier
                 .size(size.dp)
-                .clip(CircleShape),
-
-            )
+                .clip(CircleShape)
+                .then(clickableModifier),
+            error = { placeholder() },
+            loading = { placeholder() }
+        )
     }
 }
+
 
 @Composable
 fun ProfileInfo(
@@ -106,7 +127,7 @@ fun ProfileInfo(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = profile.fullName,
+                text = "${profile.firstName} ${profile.lastName}",
                 modifier = Modifier.weight(1f, fill = false),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.secondary,
@@ -117,15 +138,19 @@ fun ProfileInfo(
 
         AdditionalInfoLine(
             label = "Favorite Cuisine: ",
-            value = profile.favoriteCuisine.ifBlank { "N/a" }
+            value = if (profile.preferences.cultures.isEmpty()) {
+                "N/a"
+            } else {
+                profile.preferences.cultures.joinToString(", ")
+            }
         )
 
         AdditionalInfoLine(
             label = "Crazy for: ",
-            value = if (profile.preferences.isEmpty()) {
+            value = if (profile.preferences.types.isEmpty()) {
                 "N/a"
             } else {
-                profile.preferences.joinToString(", ")
+                profile.preferences.types.joinToString(", ")
             }
         )
     }
@@ -164,17 +189,17 @@ fun AdditionalProfileInfo(
     profile: UserProfileUiState
 ) {
     val dietaryRestrictionsText =
-        if (profile.dietaryRestrictions.isEmpty()) {
+        if (profile.preferences.dietaryRestrictions.isEmpty()) {
             "N/a"
         } else {
-            profile.dietaryRestrictions.joinToString(", ")
+            profile.preferences.dietaryRestrictions.joinToString(", ")
         }
 
     val allergiesText =
-        if (profile.allergies.isEmpty()) {
+        if (profile.preferences.allergies.isEmpty()) {
             "N/a"
         } else {
-            profile.allergies.joinToString(", ")
+            profile.preferences.allergies.joinToString(", ")
         }
 
     Column(
@@ -207,28 +232,51 @@ fun ProfileBio(
     Text(
         text = "\"${bio.ifBlank { "Bio not available" }}\"",
         modifier = modifier.fillMaxWidth(),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.secondary
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
     )
 }
 
 @Composable
-fun YourRecipesSectionHeader(
-    modifier: Modifier = Modifier
+fun RecipesSectionHeader(
+    modifier: Modifier = Modifier,
+    own: Boolean,
+    onAddClick: () -> Unit = {}
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        Text(
-            text = "Your Recipes",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
+        if (own) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Start
+            ) {
+                Text(
+                    text = "Your Recipes",
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.primary
+                )
+                CustomIconButton(
+                    onClick = onAddClick,
+                    text = "Add New",
+                    imageVector = Icons.Outlined.AddCircleOutline,
+                    iconSize = 20.dp,
+                    layout = 1
+                )
+            }
+        } else {
+            Text(
+                text = "Recipes",
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
 
         Text(
-            text = "You can see and manage all of your recipes here",
-            style = MaterialTheme.typography.bodyMedium,
+            text = if (own) "You can manage all of your recipes here" else "Explore all the recipes created by this user",
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary
         )
     }

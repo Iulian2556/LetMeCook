@@ -7,21 +7,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.letmecook.data.recipe.Recipe
-import com.example.letmecook.ui.common.CustomDialog
-import com.example.letmecook.ui.common.CustomIconButton
-import com.example.letmecook.ui.recipeComponents.RecipeCard
+import com.example.letmecook.ui.components.common.CustomDialog
+import com.example.letmecook.ui.components.common.CustomIconButton
+import com.example.letmecook.ui.components.recipeComponents.RecipeCard
 
 @Composable
 fun OwnedRecipeListItem(
@@ -51,14 +45,14 @@ fun OwnedRecipeListItem(
             CustomIconButton(
                 onClick = { onEditClick(recipe)},
                 text = "Edit",
-                imageVector = Icons.Default.Edit,
+                imageVector = Icons.Outlined.Edit,
                 iconSize = 30.dp
             )
 
             CustomIconButton(
                 onClick = { onDeleteClick(recipe) },
                 text = "Delete",
-                imageVector = Icons.Default.Delete,
+                imageVector = Icons.Outlined.Delete,
                 iconSize = 30.dp
             )
         }

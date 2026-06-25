@@ -4,572 +4,308 @@
       "id": "101",
       "firstName": "Maria",
       "lastName": "Rossi",
-      "nickname": "Maria",
+      "nickname": "mariuccia1954",
       "profilePicUrl": "url_maria_pic",
       "email": "maria@example.com",
       "cookingRole": "Food Lover",
       "bio": "Appassionata di cucina tradizionale italiana e sapori autentici.",
       "dietaryRestrictions": [],
-      "preferences": [
-        "Italiana",
-        "Salutare"
+      "types": [
+        { "id": "typ_01", "name": "Pasta" },
+        { "id": "typ_04", "name": "Soup" }
       ],
-      "favoriteCuisine": "Italiana",
-      "favoriteIngredients": [
-        {
-          "id": "ing_12",
-          "name": "Passata di pomodoro",
-          "quantityPerPersonUnit": 1.0,
-          "liquid": true,
-          "unit": "ml"
-        }
-      ],
-      "allergies": []
+      "favoriteCuisine": { "id": "clt_02", "name": "Italian" },
+      "favoriteIngredients": [{ "id": "ing_12", "name": "Tomato Puree" }],
+      "allergies": [{ "id": "ing_04", "name": "Milk" }]
     },
     {
-      "id": "u_john",
+      "id": "102",
       "firstName": "John",
       "lastName": "Doe",
-      "nickname": "John",
+      "nickname": "johnnycook",
       "profilePicUrl": "url_john_pic",
       "email": "john@example.com",
       "cookingRole": "Home Cook",
       "bio": "Sempre alla ricerca di nuove ricette veloci e gustose.",
-      "dietaryRestrictions": [
-        "Senza Glutine"
-      ],
-      "preferences": [
-        "Piatti Veloci"
-      ],
-      "favoriteCuisine": "Americana",
-      "favoriteIngredients": [
-        {
-          "id": "ing_16",
-          "name": "Petto di Pollo",
-          "quantityPerPersonUnit": 1.0,
-          "liquid": false,
-          "unit": "gr"
-        }
-      ],
-      "allergies": [
-        {
-          "id": "ing_01",
-          "name": "Farina",
-          "quantityPerPersonUnit": 1.0,
-          "liquid": false,
-          "unit": "gr"
-        }
-      ]
+      "dietaryRestrictions": [],
+      "types": [{ "id": "typ_01", "name": "Pasta" }],
+      "favoriteCuisine": { "id": "clt_04", "name": "Japanese" },
+      "favoriteIngredients": [{ "id": "ing_16", "name": "Chicken Breast" }],
+      "allergies": [{ "id": "ing_01", "name": "Flour" }]
     },
     {
-      "id": "u_luigi",
+      "id": "103",
       "firstName": "Luigi",
       "lastName": "Verdi",
-      "nickname": "Luigi",
+      "nickname": "chefgigio",
       "profilePicUrl": "url_luigi_pic",
       "email": "luigi@example.com",
       "cookingRole": "Chef",
       "bio": "La pasta non è solo cibo, è uno stile di vita.",
       "dietaryRestrictions": [],
-      "preferences": [
-        "Pasta",
-        "Tradizionale"
+      "types": [
+        { "id": "typ_01", "name": "Pasta" },
+        { "id": "typ_02", "name": "Meat" }
       ],
-      "favoriteCuisine": "Italiana",
-      "favoriteIngredients": [
-        {
-          "id": "ing_13",
-          "name": "Spaghetti",
-          "quantityPerPersonUnit": 1.0,
-          "liquid": false,
-          "unit": "gr"
-        }
-      ],
+      "favoriteCuisine": { "id": "clt_02", "name": "Italian" },
+      "favoriteIngredients": [{ "id": "ing_13", "name": "Spaghetti" }],
       "allergies": []
     },
     {
-      "id": "u_anna",
+      "id": "104",
       "firstName": "Anna",
       "lastName": "Neri",
-      "nickname": "Anna",
+      "nickname": "annaneri42",
       "profilePicUrl": "url_anna_pic",
       "email": "anna@example.com",
       "cookingRole": "Novice",
       "bio": "Adoro preparare dolci e decorazioni spettacolari.",
       "dietaryRestrictions": [],
-      "preferences": [
-        "Dolci",
-        "Colazione"
-      ],
-      "favoriteCuisine": "Francese",
+      "types": [{ "id": "typ_05", "name": "Dessert" }],
+      "favoriteCuisine": { "id": "clt_01", "name": "Indian" },
       "favoriteIngredients": [
-        {
-          "id": "ing_02",
-          "name": "Sugar",
-          "quantityPerPersonUnit": 1.0,
-          "liquid": false,
-          "unit": "gr"
-        },
-        {
-          "id": "ing_03",
-          "name": "Eggs",
-          "quantityPerPersonUnit": 1.0,
-          "liquid": false,
-          "unit": "u"
-        }
+        { "id": "ing_02", "name": "Sugar" },
+        { "id": "ing_03", "name": "Eggs" }
       ],
       "allergies": []
     }
   ],
   "ingredients": [
-    {
-      "id": "ing_01",
-      "name": "Flour",
-      "liquid": false,
-      "unit": "gr"
-    },
-    {
-      "id": "ing_02",
-      "name": "Sugar",
-      "liquid": false,
-      "unit": "gr"
-    },
-    {
-      "id": "ing_03",
-      "name": "Eggs",
-      "liquid": false,
-      "unit": "u"
-    },
-    {
-      "id": "ing_04",
-      "name": "Milk",
-      "liquid": true,
-      "unit": "ml"
-    },
-    {
-      "id": "ing_05",
-      "name": "Water",
-      "liquid": true,
-      "unit": "ml"
-    },
-    {
-      "id": "ing_06",
-      "name": "Salt",
-      "liquid": false,
-      "unit": "tsp"
-    },
-    {
-      "id": "ing_07",
-      "name": "Black Pepper",
-      "liquid": false,
-      "unit": "tsp"
-    },
-    {
-      "id": "ing_08",
-      "name": "Olive Oil",
-      "liquid": true,
-      "unit": "ml"
-    },
-    {
-      "id": "ing_09",
-      "name": "Butter",
-      "liquid": false,
-      "unit": "gr"
-    },
-    {
-      "id": "ing_10",
-      "name": "Garlic",
-      "liquid": false,
-      "unit": "cloves"
-    },
-    {
-      "id": "ing_11",
-      "name": "Onion",
-      "liquid": false,
-      "unit": "u"
-    },
-    {
-      "id": "ing_12",
-      "name": "Tomato Puree",
-      "liquid": true,
-      "unit": "ml"
-    },
-    {
-      "id": "ing_13",
-      "name": "Spaghetti",
-      "liquid": false,
-      "unit": "gr"
-    },
-    {
-      "id": "ing_14",
-      "name": "Minced Beef",
-      "liquid": false,
-      "unit": "gr"
-    },
-    {
-      "id": "ing_15",
-      "name": "Parmesan Cheese",
-      "liquid": false,
-      "unit": "gr"
-    },
-    {
-      "id": "ing_16",
-      "name": "Chicken Breast",
-      "liquid": false,
-      "unit": "gr"
-    },
-    {
-      "id": "ing_17",
-      "name": "Rice",
-      "liquid": false,
-      "unit": "gr"
-    },
-    {
-      "id": "ing_18",
-      "name": "Soy Sauce",
-      "liquid": true,
-      "unit": "ml"
-    },
-    {
-      "id": "ing_19",
-      "name": "Fresh Basil",
-      "liquid": false,
-      "unit": "leaves"
-    },
-    {
-      "id": "ing_20",
-      "name": "Active Dry Yeast",
-      "liquid": false,
-      "unit": "gr"
-    }
+    { "id": "ing_01", "name": "Flour", "liquid": false, "unit": "gr" },
+    { "id": "ing_02", "name": "Sugar", "liquid": false, "unit": "gr" },
+    { "id": "ing_03", "name": "Eggs", "liquid": false, "unit": "u" },
+    { "id": "ing_04", "name": "Milk", "liquid": true, "unit": "ml" },
+    { "id": "ing_05", "name": "Water", "liquid": true, "unit": "ml" },
+    { "id": "ing_06", "name": "Salt", "liquid": false, "unit": "tsp" },
+    { "id": "ing_07", "name": "Black Pepper", "liquid": false, "unit": "tsp" },
+    { "id": "ing_08", "name": "Olive Oil", "liquid": true, "unit": "ml" },
+    { "id": "ing_09", "name": "Butter", "liquid": false, "unit": "gr" },
+    { "id": "ing_10", "name": "Garlic", "liquid": false, "unit": "cloves" },
+    { "id": "ing_11", "name": "Onion", "liquid": false, "unit": "u" },
+    { "id": "ing_12", "name": "Tomato Puree", "liquid": true, "unit": "ml" },
+    { "id": "ing_13", "name": "Spaghetti", "liquid": false, "unit": "gr" },
+    { "id": "ing_14", "name": "Minced Beef", "liquid": false, "unit": "gr" },
+    { "id": "ing_15", "name": "Parmesan Cheese", "liquid": false, "unit": "gr" },
+    { "id": "ing_16", "name": "Chicken Breast", "liquid": false, "unit": "gr" },
+    { "id": "ing_17", "name": "Rice", "liquid": false, "unit": "gr" },
+    { "id": "ing_18", "name": "Soy Sauce", "liquid": true, "unit": "ml" },
+    { "id": "ing_19", "name": "Fresh Basil", "liquid": false, "unit": "leaves" },
+    { "id": "ing_20", "name": "Active Dry Yeast", "liquid": false, "unit": "gr" }
+  ],
+  "cultures": [
+    { "id": "clt_01", "name": "Indian" },
+    { "id": "clt_02", "name": "Italian" },
+    { "id": "clt_03", "name": "Mexican" },
+    { "id": "clt_04", "name": "Japanese" },
+    { "id": "clt_05", "name": "French" },
+    { "id": "clt_06", "name": "Spanish" },
+    { "id": "clt_07", "name": "British" },
+    { "id": "clt_08", "name": "American" },
+    { "id": "clt_09", "name": "Asian" }
+  ],
+  "types": [
+    { "id": "typ_01", "name": "Pasta" },
+    { "id": "typ_02", "name": "Meat" },
+    { "id": "typ_03", "name": "Fish" },
+    { "id": "typ_04", "name": "Soup" },
+    { "id": "typ_05", "name": "Dessert" },
+    { "id": "typ_06", "name": "Main Course" },
+    { "id": "typ_07", "name": "Appetizer" }
+  ],
+  "dietaryRestrictions": [
+    { "id": "dr_01", "name": "Vegetarian" },
+    { "id": "dr_02", "name": "Celiac" },
+    { "id": "dr_03", "name": "Vegan" },
+    { "id": "dr_04", "name": "Halal" }
+  ],
+  "storingOptions": [
+    { "id": "sto_01", "name": "Refrigerator" },
+    { "id": "sto_02", "name": "Freezer" }
   ],
   "tips": [
     {
-      "id": "t_01",
-      "recipeId": "rec_01",
-      "userId": "u_luigi",
-      "userName": "Luigi",
-      "userAvatar": "url_luigi_pic",
+      "id": "t_01", "recipeId": "rec_01", "userId": "103", "userName": "chefgigio",
+      "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
       "content": "Add a splash of milk to the bolognese sauce to make the meat more tender.",
       "createdAt": 1713280000000
     },
     {
-      "id": "t_02",
-      "recipeId": "rec_01",
-      "userId": "u_anna",
-      "userName": "Anna",
-      "userAvatar": "url_anna_pic",
+      "id": "t_02", "recipeId": "rec_01", "userId": "104", "userName": "annaneri42",
+      "firstName": "Anna", "lastName": "Neri", "userAvatar": "url_anna_pic",
       "content": "Always salt your pasta water until it tastes like the sea!",
       "createdAt": 1713281000000
     },
     {
-      "id": "t_03",
-      "recipeId": "rec_02",
-      "userId": "u_john",
-      "userName": "John",
-      "userAvatar": "url_john_pic",
+      "id": "t_03", "recipeId": "rec_02", "userId": "102", "userName": "johnnycook",
+      "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
       "content": "Let the dough rest in the fridge overnight for a better flavor.",
       "createdAt": 1713282000000
     },
     {
-      "id": "t_04",
-      "recipeId": "rec_03",
-      "userId": "u_luigi",
-      "userName": "Luigi",
-      "userAvatar": "url_luigi_pic",
+      "id": "t_04", "recipeId": "rec_03", "userId": "103", "userName": "chefgigio",
+      "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
       "content": "Make sure your eggs are at room temperature before baking.",
       "createdAt": 1713283000000
     },
     {
-      "id": "t_05",
-      "recipeId": "rec_04",
-      "userId": "101",
-      "userName": "Maria",
-      "userAvatar": "url_maria_pic",
+      "id": "t_05", "recipeId": "rec_04", "userId": "101", "userName": "mariuccia1954",
+      "firstName": "Maria", "lastName": "Rossi", "userAvatar": "url_maria_pic",
       "content": "Don't overcook the chicken breast, take it off the heat right at 165F.",
       "createdAt": 1713284000000
     },
     {
-      "id": "t_06",
-      "recipeId": "rec_05",
-      "userId": "u_anna",
-      "userName": "Anna",
-      "userAvatar": "url_anna_pic",
+      "id": "t_06", "recipeId": "rec_05", "userId": "104", "userName": "annaneri42",
+      "firstName": "Anna", "lastName": "Neri", "userAvatar": "url_anna_pic",
       "content": "Toast the garlic until lightly golden, do not let it burn!",
       "createdAt": 1713285000000
     },
     {
-      "id": "t_07",
-      "recipeId": "rec_06",
-      "userId": "101",
-      "userName": "Maria",
-      "userAvatar": "url_maria_pic",
+      "id": "t_07", "recipeId": "rec_06", "userId": "101", "userName": "mariuccia1954",
+      "firstName": "Maria", "lastName": "Rossi", "userAvatar": "url_maria_pic",
       "content": "Day-old cold rice is the secret to perfect fried rice.",
       "createdAt": 1713286000000
     },
     {
-      "id": "t_08",
-      "recipeId": "rec_07",
-      "userId": "u_luigi",
-      "userName": "Luigi",
-      "userAvatar": "url_luigi_pic",
+      "id": "t_08", "recipeId": "rec_07", "userId": "103", "userName": "chefgigio",
+      "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
       "content": "A pinch of sugar balances the acidity of the tomatoes.",
       "createdAt": 1713287000000
     },
     {
-      "id": "t_09",
-      "recipeId": "rec_08",
-      "userId": "u_john",
-      "userName": "John",
-      "userAvatar": "url_john_pic",
+      "id": "t_09", "recipeId": "rec_08", "userId": "102", "userName": "johnnycook",
+      "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
       "content": "You can mix breadcrumbs with the parmesan for extra crunch.",
       "createdAt": 1713288000000
     },
     {
-      "id": "t_10",
-      "recipeId": "rec_02",
-      "userId": "u_anna",
-      "userName": "Anna",
-      "userAvatar": "url_anna_pic",
+      "id": "t_10", "recipeId": "rec_02", "userId": "104", "userName": "annaneri42",
+      "firstName": "Anna", "lastName": "Neri", "userAvatar": "url_anna_pic",
       "content": "Use a baking stone if you want a true pizzeria-style crust.",
       "createdAt": 1713289000000
     },
     {
-      "id": "t_11",
-      "recipeId": "rec_01",
-      "userId": "u_john",
-      "userName": "John",
-      "userAvatar": "url_john_pic",
+      "id": "t_11", "recipeId": "rec_01", "userId": "102", "userName": "johnnycook",
+      "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
       "content": "Brown the meat very well to develop deep flavors.",
       "createdAt": 1713289500000
     },
     {
-      "id": "t_12",
-      "recipeId": "rec_01",
-      "userId": "u_luigi",
-      "userName": "Luigi",
-      "userAvatar": "url_luigi_pic",
+      "id": "t_12", "recipeId": "rec_01", "userId": "103", "userName": "chefgigio",
+      "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
       "content": "Deglaze the pan with a little red wine for extra richness.",
       "createdAt": 1713289600000
     }
   ],
   "reviews": [
     {
-      "id": "r_01",
-      "recipeId": "rec_01",
-      "userId": "u_john",
-      "userName": "John",
-      "userAvatar": "url_john_pic",
-      "rating": 5,
-      "comment": "Authentic and delicious. Maria never misses!",
-      "imageUrl": "url_spaghetti_pic",
-      "createdAt": 1713290000000,
-      "replies": []
+      "id": "r_01", "recipeId": "rec_01", "userId": "102", "userName": "johnnycook",
+      "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
+      "rating": 5, "comment": "Authentic and delicious. Maria never misses!",
+      "imageUrl": "url_spaghetti_pic", "createdAt": 1713290000000, "replies": []
     },
     {
-      "id": "r_02",
-      "recipeId": "rec_01",
-      "userId": "u_luigi",
-      "userName": "Luigi",
-      "userAvatar": "url_luigi_pic",
-      "rating": 4,
-      "comment": "Very good, but needed a bit more salt for my taste.",
-      "imageUrl": "",
-      "createdAt": 1713291000000,
+      "id": "r_02", "recipeId": "rec_01", "userId": "103", "userName": "chefgigio",
+      "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
+      "rating": 4, "comment": "Very good, but needed a bit more salt for my taste.",
+      "imageUrl": "", "createdAt": 1713291000000,
       "replies": [
         {
-          "id": "r_02_rep",
-          "recipeId": "rec_01",
-          "userId": "101",
-          "userName": "Maria",
-          "userAvatar": "url_maria_pic",
-          "rating": 0,
-          "comment": "Thanks Luigi, feel free to adjust salt as needed!",
-          "imageUrl": "",
-          "createdAt": 1713291500000,
-          "replies": []
+          "id": "r_02_rep", "recipeId": "rec_01", "userId": "101", "userName": "mariuccia1954",
+          "firstName": "Maria", "lastName": "Rossi", "userAvatar": "url_maria_pic",
+          "rating": 0, "comment": "Thanks Luigi, feel free to adjust salt as needed!",
+          "imageUrl": "", "createdAt": 1713291500000, "replies": []
         }
       ]
     },
     {
-      "id": "r_03",
-      "recipeId": "rec_02",
-      "userId": "u_anna",
-      "userName": "Anna",
-      "userAvatar": "url_anna_pic",
-      "rating": 5,
-      "comment": "The best pizza dough recipe I've tried.",
-      "imageUrl": "url_pizza_pic",
-      "createdAt": 1713292000000,
-      "replies": []
+      "id": "r_03", "recipeId": "rec_02", "userId": "104", "userName": "annaneri42",
+      "firstName": "Anna", "lastName": "Neri", "userAvatar": "url_anna_pic",
+      "rating": 5, "comment": "The best pizza dough recipe I've tried.",
+      "imageUrl": "url_pizza_pic", "createdAt": 1713292000000, "replies": []
     },
     {
-      "id": "r_04",
-      "recipeId": "rec_02",
-      "userId": "u_john",
-      "userName": "John",
-      "userAvatar": "url_john_pic",
-      "rating": 4,
-      "comment": "Turned out great, though it took a while to rise.",
-      "imageUrl": "",
-      "createdAt": 1713293000000,
-      "replies": []
+      "id": "r_04", "recipeId": "rec_02", "userId": "102", "userName": "johnnycook",
+      "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
+      "rating": 4, "comment": "Turned out great, though it took a while to rise.",
+      "imageUrl": "", "createdAt": 1713293000000, "replies": []
     },
     {
-      "id": "r_05",
-      "recipeId": "rec_03",
-      "userId": "u_luigi",
-      "userName": "Luigi",
-      "userAvatar": "url_luigi_pic",
-      "rating": 5,
-      "comment": "So fluffy! Reminds me of my nonna's cake.",
-      "imageUrl": "",
-      "createdAt": 1713294000000,
-      "replies": []
+      "id": "r_05", "recipeId": "rec_03", "userId": "103", "userName": "chefgigio",
+      "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
+      "rating": 5, "comment": "So fluffy! Reminds me of my nonna's cake.",
+      "imageUrl": "", "createdAt": 1713294000000, "replies": []
     },
     {
-      "id": "r_06",
-      "recipeId": "rec_04",
-      "userId": "101",
-      "userName": "Maria",
-      "userAvatar": "url_maria_pic",
-      "rating": 4,
-      "comment": "Very quick and easy dinner, John.",
-      "imageUrl": "",
-      "createdAt": 1713295000000,
-      "replies": []
+      "id": "r_06", "recipeId": "rec_04", "userId": "101", "userName": "mariuccia1954",
+      "firstName": "Maria", "lastName": "Rossi", "userAvatar": "url_maria_pic",
+      "rating": 4, "comment": "Very quick and easy dinner, John.",
+      "imageUrl": "", "createdAt": 1713295000000, "replies": []
     },
     {
-      "id": "r_07",
-      "recipeId": "rec_04",
-      "userId": "u_anna",
-      "userName": "Anna",
-      "userAvatar": "url_anna_pic",
-      "rating": 3,
-      "comment": "A bit plain, I recommend adding some paprika.",
-      "imageUrl": "",
-      "createdAt": 1713296000000,
-      "replies": []
+      "id": "r_07", "recipeId": "rec_04", "userId": "104", "userName": "annaneri42",
+      "firstName": "Anna", "lastName": "Neri", "userAvatar": "url_anna_pic",
+      "rating": 3, "comment": "A bit plain, I recommend adding some paprika.",
+      "imageUrl": "", "createdAt": 1713296000000, "replies": []
     },
     {
-      "id": "r_08",
-      "recipeId": "rec_05",
-      "userId": "u_john",
-      "userName": "John",
-      "userAvatar": "url_john_pic",
-      "rating": 5,
-      "comment": "Classic Italian late-night meal.",
-      "imageUrl": "url_aglio_pic",
-      "createdAt": 1713297000000,
-      "replies": []
+      "id": "r_08", "recipeId": "rec_05", "userId": "102", "userName": "johnnycook",
+      "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
+      "rating": 5, "comment": "Classic Italian late-night meal.",
+      "imageUrl": "url_aglio_pic", "createdAt": 1713297000000, "replies": []
     },
     {
-      "id": "r_09",
-      "recipeId": "rec_05",
-      "userId": "101",
-      "userName": "Maria",
-      "userAvatar": "url_maria_pic",
-      "rating": 5,
-      "comment": "Simple perfection, Luigi.",
-      "imageUrl": "",
-      "createdAt": 1713298000000,
-      "replies": []
+      "id": "r_09", "recipeId": "rec_05", "userId": "101", "userName": "mariuccia1954",
+      "firstName": "Maria", "lastName": "Rossi", "userAvatar": "url_maria_pic",
+      "rating": 5, "comment": "Simple perfection, Luigi.",
+      "imageUrl": "", "createdAt": 1713298000000, "replies": []
     },
     {
-      "id": "r_10",
-      "recipeId": "rec_06",
-      "userId": "u_luigi",
-      "userName": "Luigi",
-      "userAvatar": "url_luigi_pic",
-      "rating": 4,
-      "comment": "Great way to use leftover rice.",
-      "imageUrl": "",
-      "createdAt": 1713299000000,
-      "replies": []
+      "id": "r_10", "recipeId": "rec_06", "userId": "103", "userName": "chefgigio",
+      "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
+      "rating": 4, "comment": "Great way to use leftover rice.",
+      "imageUrl": "", "createdAt": 1713299000000, "replies": []
     },
     {
-      "id": "r_11",
-      "recipeId": "rec_06",
-      "userId": "u_john",
-      "userName": "John",
-      "userAvatar": "url_john_pic",
-      "rating": 5,
-      "comment": "My kids loved it!",
-      "imageUrl": "",
-      "createdAt": 1713300000000,
-      "replies": []
+      "id": "r_11", "recipeId": "rec_06", "userId": "102", "userName": "johnnycook",
+      "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
+      "rating": 5, "comment": "My kids loved it!",
+      "imageUrl": "", "createdAt": 1713300000000, "replies": []
     },
     {
-      "id": "r_12",
-      "recipeId": "rec_07",
-      "userId": "u_anna",
-      "userName": "Anna",
-      "userAvatar": "url_anna_pic",
-      "rating": 4,
-      "comment": "Warm and comforting for winter.",
-      "imageUrl": "",
-      "createdAt": 1713301000000,
-      "replies": []
+      "id": "r_12", "recipeId": "rec_07", "userId": "104", "userName": "annaneri42",
+      "firstName": "Anna", "lastName": "Neri", "userAvatar": "url_anna_pic",
+      "rating": 4, "comment": "Warm and comforting for winter.",
+      "imageUrl": "", "createdAt": 1713301000000, "replies": []
     },
     {
-      "id": "r_13",
-      "recipeId": "rec_07",
-      "userId": "101",
-      "userName": "Maria",
-      "userAvatar": "url_maria_pic",
-      "rating": 5,
-      "comment": "Delicious! I added grilled cheese on the side.",
-      "imageUrl": "url_soup_pic",
-      "createdAt": 1713302000000,
-      "replies": []
+      "id": "r_13", "recipeId": "rec_07", "userId": "101", "userName": "mariuccia1954",
+      "firstName": "Maria", "lastName": "Rossi", "userAvatar": "url_maria_pic",
+      "rating": 5, "comment": "Delicious! I added grilled cheese on the side.",
+      "imageUrl": "url_soup_pic", "createdAt": 1713302000000, "replies": []
     },
     {
-      "id": "r_14",
-      "recipeId": "rec_08",
-      "userId": "u_luigi",
-      "userName": "Luigi",
-      "userAvatar": "url_luigi_pic",
-      "rating": 5,
-      "comment": "That parmesan crust is unbeatable.",
-      "imageUrl": "",
-      "createdAt": 1713303000000,
-      "replies": []
+      "id": "r_14", "recipeId": "rec_08", "userId": "103", "userName": "chefgigio",
+      "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
+      "rating": 5, "comment": "That parmesan crust is unbeatable.",
+      "imageUrl": "", "createdAt": 1713303000000, "replies": []
     },
     {
-      "id": "r_15",
-      "recipeId": "rec_08",
-      "userId": "u_john",
-      "userName": "John",
-      "userAvatar": "url_john_pic",
-      "rating": 4,
-      "comment": "Turned out quite crispy, very nice.",
-      "imageUrl": "",
-      "createdAt": 1713304000000,
-      "replies": []
+      "id": "r_15", "recipeId": "rec_08", "userId": "102", "userName": "johnnycook",
+      "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
+      "rating": 4, "comment": "Turned out quite crispy, very nice.",
+      "imageUrl": "", "createdAt": 1713304000000, "replies": []
     },
     {
-      "id": "r_16",
-      "recipeId": "rec_01",
-      "userId": "u_anna",
-      "userName": "Anna",
-      "userAvatar": "url_anna_pic",
-      "rating": 5,
-      "comment": "Classic and comforting. Exactly what I needed.",
-      "imageUrl": "",
-      "createdAt": 1713305000000,
-      "replies": []
+      "id": "r_16", "recipeId": "rec_01", "userId": "104", "userName": "annaneri42",
+      "firstName": "Anna", "lastName": "Neri", "userAvatar": "url_anna_pic",
+      "rating": 5, "comment": "Classic and comforting. Exactly what I needed.",
+      "imageUrl": "", "createdAt": 1713305000000, "replies": []
     },
     {
-      "id": "r_17",
-      "recipeId": "rec_01",
-      "userId": "u_luigi",
-      "userName": "Luigi",
-      "userAvatar": "url_luigi_pic",
-      "rating": 4,
-      "comment": "Good recipe, but I prefer more herbs.",
-      "imageUrl": "",
-      "createdAt": 1713306000000,
-      "replies": []
+      "id": "r_17", "recipeId": "rec_01", "userId": "103", "userName": "chefgigio",
+      "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
+      "rating": 4, "comment": "Good recipe, but I prefer more herbs.",
+      "imageUrl": "", "createdAt": 1713306000000, "replies": []
     }
   ],
   "recipes": [
@@ -577,63 +313,20 @@
       "id": "rec_01",
       "title": "Spaghetti Bolognese",
       "author": {
-        "userId": "101",
-        "firstName": "Maria",
-        "lastName": "Rossi",
+        "userId": "101", "firstName": "Maria", "lastName": "Rossi",
         "profilePicUrl": "url_maria_pic"
       },
       "description": "A rich, slow-cooked meat sauce served over spaghetti.",
-      "difficulty": 1,
-      "costRange": 2,
-      "prepMinTime": 90,
-      "servings": 4,
-      "culture": "Italian",
-      "dietaryRestrictions": [],
-      "type": "Main Course",
-      "storingOptions": [
-        0,
-        1
-      ],
-      "allergens": [
-        "Gluten",
-        "Milk"
-      ],
+      "difficulty": 1, "costRange": 2, "prepMinTime": 90, "servings": 4,
+      "culture": "Italian", "dietaryRestrictions": [], "type": "Main Course",
+      "storingOptions": [0, 1],
+      "allergens": ["Gluten", "Milk"],
       "ingredients": [
-        {
-          "id": "ing_13",
-          "name": "Spaghetti",
-          "quantityPerPersonUnit": 100.0,
-          "liquid": false,
-          "unit": "gr"
-        },
-        {
-          "id": "ing_14",
-          "name": "Minced Beef",
-          "quantityPerPersonUnit": 125.0,
-          "liquid": false,
-          "unit": "gr"
-        },
-        {
-          "id": "ing_12",
-          "name": "Tomato Puree",
-          "quantityPerPersonUnit": 100.0,
-          "liquid": true,
-          "unit": "ml"
-        },
-        {
-          "id": "ing_11",
-          "name": "Onion",
-          "quantityPerPersonUnit": 25.0,
-          "liquid": false,
-          "unit": "u"
-        },
-        {
-          "id": "ing_15",
-          "name": "Parmesan Cheese",
-          "quantityPerPersonUnit": 15.0,
-          "liquid": false,
-          "unit": "gr"
-        }
+        { "id": "ing_13", "name": "Spaghetti", "quantityPerPersonUnit": 100.0, "liquid": false, "unit": "gr" },
+        { "id": "ing_14", "name": "Minced Beef", "quantityPerPersonUnit": 125.0, "liquid": false, "unit": "gr" },
+        { "id": "ing_12", "name": "Tomato Puree", "quantityPerPersonUnit": 100.0, "liquid": true, "unit": "ml" },
+        { "id": "ing_11", "name": "Onion", "quantityPerPersonUnit": 25.0, "liquid": false, "unit": "u" },
+        { "id": "ing_15", "name": "Parmesan Cheese", "quantityPerPersonUnit": 15.0, "liquid": false, "unit": "gr" }
       ],
       "steps": [
         "Finely chop the onion and fry in a little oil until soft.",
@@ -644,163 +337,85 @@
       ],
       "lastTips": [
         {
-          "id": "t_01",
-          "recipeId": "rec_01",
-          "userId": "u_luigi",
-          "userName": "Luigi",
-          "userAvatar": "url_luigi_pic",
+          "id": "t_01", "recipeId": "rec_01", "userId": "103", "userName": "chefgigio",
+          "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
           "content": "Add a splash of milk to the bolognese sauce to make the meat more tender.",
           "createdAt": 1713280000000
         },
         {
-          "id": "t_03",
-          "recipeId": "rec_01",
-          "userId": "u_john",
-          "userName": "John",
-          "userAvatar": "url_john_pic",
-          "content": "Let the dough rest in the fridge overnight for a better flavor.",
-          "createdAt": 1713282000000
+          "id": "t_02", "recipeId": "rec_01", "userId": "104", "userName": "annaneri42",
+          "firstName": "Anna", "lastName": "Neri", "userAvatar": "url_anna_pic",
+          "content": "Always salt your pasta water until it tastes like the sea!",
+          "createdAt": 1713281000000
         },
         {
-          "id": "t_11",
-          "recipeId": "rec_01",
-          "userId": "u_john",
-          "userName": "John",
-          "userAvatar": "url_john_pic",
+          "id": "t_11", "recipeId": "rec_01", "userId": "102", "userName": "johnnycook",
+          "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
           "content": "Brown the meat very well to develop deep flavors.",
           "createdAt": 1713289500000
         },
         {
-          "id": "t_12",
-          "recipeId": "rec_01",
-          "userId": "u_luigi",
-          "userName": "Luigi",
-          "userAvatar": "url_luigi_pic",
+          "id": "t_12", "recipeId": "rec_01", "userId": "103", "userName": "chefgigio",
+          "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
           "content": "Deglaze the pan with a little red wine for extra richness.",
           "createdAt": 1713289600000
         }
       ],
       "lastReviews": [
         {
-          "id": "r_02",
-          "recipeId": "rec_01",
-          "userId": "u_luigi",
-          "userName": "Luigi",
-          "userAvatar": "url_luigi_pic",
-          "rating": 4,
-          "comment": "Very good, but needed a bit more salt for my taste.",
-          "imageUrl": "",
-          "createdAt": 1713291000000,
+          "id": "r_02", "recipeId": "rec_01", "userId": "103", "userName": "chefgigio",
+          "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
+          "rating": 4, "comment": "Very good, but needed a bit more salt for my taste.",
+          "imageUrl": "", "createdAt": 1713291000000,
           "replies": [
             {
-              "id": "r_02_rep",
-              "recipeId": "rec_01",
-              "userId": "101",
-              "userName": "Maria",
-              "userAvatar": "url_maria_pic",
-              "rating": 0,
-              "comment": "Thanks Luigi, feel free to adjust salt as needed!",
-              "imageUrl": "",
-              "createdAt": 1713291500000,
-              "replies": []
+              "id": "r_02_rep", "recipeId": "rec_01", "userId": "101", "userName": "mariuccia1954",
+              "firstName": "Maria", "lastName": "Rossi", "userAvatar": "url_maria_pic",
+              "rating": 0, "comment": "Thanks Luigi, feel free to adjust salt as needed!",
+              "imageUrl": "", "createdAt": 1713291500000, "replies": []
             }
           ]
         },
         {
-          "id": "r_16",
-          "recipeId": "rec_01",
-          "userId": "u_anna",
-          "userName": "Anna",
-          "userAvatar": "url_anna_pic",
-          "rating": 5,
-          "comment": "Classic and comforting. Exactly what I needed.",
-          "imageUrl": "",
-          "createdAt": 1713305000000,
-          "replies": []
+          "id": "r_16", "recipeId": "rec_01", "userId": "104", "userName": "annaneri42",
+          "firstName": "Anna", "lastName": "Neri", "userAvatar": "url_anna_pic",
+          "rating": 5, "comment": "Classic and comforting. Exactly what I needed.",
+          "imageUrl": "", "createdAt": 1713305000000, "replies": []
         },
         {
-          "id": "r_17",
-          "recipeId": "rec_01",
-          "userId": "u_luigi",
-          "userName": "Luigi",
-          "userAvatar": "url_luigi_pic",
-          "rating": 4,
-          "comment": "Good recipe, but I prefer more herbs.",
-          "imageUrl": "",
-          "createdAt": 1713306000000,
-          "replies": []
+          "id": "r_17", "recipeId": "rec_01", "userId": "103", "userName": "chefgigio",
+          "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
+          "rating": 4, "comment": "Good recipe, but I prefer more herbs.",
+          "imageUrl": "", "createdAt": 1713306000000, "replies": []
         },
         {
-          "id": "r_04",
-          "recipeId": "rec_01",
-          "userId": "u_john",
-          "userName": "John",
-          "userAvatar": "url_john_pic",
-          "rating": 4,
-          "comment": "Turned out great, though it took a while to rise.",
-          "imageUrl": "",
-          "createdAt": 1713293000000,
-          "replies": []
+          "id": "r_01", "recipeId": "rec_01", "userId": "102", "userName": "johnnycook",
+          "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
+          "rating": 5, "comment": "Authentic and delicious. Maria never misses!",
+          "imageUrl": "url_spaghetti_pic", "createdAt": 1713290000000, "replies": []
         }
-      ]
+      ],
+      "numStars": 18.0,
+      "numReviews": 4
     },
     {
       "id": "rec_02",
       "title": "Classic Pizza Margherita",
-      "author": { "userId": "101", "firstName": "Maria", "lastName": "Rossi", "profilePicUrl": "url_maria_pic" },
+      "author": {
+        "userId": "101", "firstName": "Maria", "lastName": "Rossi",
+        "profilePicUrl": "url_maria_pic"
+      },
       "description": "Simple, traditional Neapolitan pizza.",
-      "difficulty": 2,
-      "costRange": 0,
-      "prepMinTime": 120,
-      "servings": 2,
-      "culture": "Italian",
-      "dietaryRestrictions": [
-        "Vegetarian"
-      ],
-      "type": "Main Course",
-      "storingOptions": [
-        0
-      ],
-      "allergens": [
-        "Gluten",
-        "Milk"
-      ],
+      "difficulty": 2, "costRange": 0, "prepMinTime": 120, "servings": 2,
+      "culture": "Italian", "dietaryRestrictions": ["Vegetarian"], "type": "Main Course",
+      "storingOptions": [0],
+      "allergens": ["Gluten", "Milk"],
       "ingredients": [
-        {
-          "id": "ing_01",
-          "name": "Flour",
-          "quantityPerPersonUnit": 150.0,
-          "liquid": false,
-          "unit": "gr"
-        },
-        {
-          "id": "ing_20",
-          "name": "Active Dry Yeast",
-          "quantityPerPersonUnit": 2.5,
-          "liquid": false,
-          "unit": "gr"
-        },
-        {
-          "id": "ing_05",
-          "name": "Water",
-          "quantityPerPersonUnit": 100.0,
-          "liquid": true,
-          "unit": "ml"
-        },
-        {
-          "id": "ing_12",
-          "name": "Tomato Puree",
-          "quantityPerPersonUnit": 50.0,
-          "liquid": true,
-          "unit": "ml"
-        },
-        {
-          "id": "ing_19",
-          "name": "Fresh Basil",
-          "quantityPerPersonUnit": 5.0,
-          "liquid": false,
-          "unit": "leaves"
-        }
+        { "id": "ing_01", "name": "Flour", "quantityPerPersonUnit": 150.0, "liquid": false, "unit": "gr" },
+        { "id": "ing_20", "name": "Active Dry Yeast", "quantityPerPersonUnit": 2.5, "liquid": false, "unit": "gr" },
+        { "id": "ing_05", "name": "Water", "quantityPerPersonUnit": 100.0, "liquid": true, "unit": "ml" },
+        { "id": "ing_12", "name": "Tomato Puree", "quantityPerPersonUnit": 50.0, "liquid": true, "unit": "ml" },
+        { "id": "ing_19", "name": "Fresh Basil", "quantityPerPersonUnit": 5.0, "liquid": false, "unit": "leaves" }
       ],
       "steps": [
         "Mix flour, yeast, salt, and warm water to form a dough.",
@@ -810,86 +425,52 @@
       ],
       "lastTips": [
         {
-          "id": "t_10",
-          "recipeId": "rec_02",
-          "userId": "u_anna",
-          "userName": "Anna",
-          "userAvatar": "url_anna_pic",
+          "id": "t_03", "recipeId": "rec_02", "userId": "102", "userName": "johnnycook",
+          "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
+          "content": "Let the dough rest in the fridge overnight for a better flavor.",
+          "createdAt": 1713282000000
+        },
+        {
+          "id": "t_10", "recipeId": "rec_02", "userId": "104", "userName": "annaneri42",
+          "firstName": "Anna", "lastName": "Neri", "userAvatar": "url_anna_pic",
           "content": "Use a baking stone if you want a true pizzeria-style crust.",
           "createdAt": 1713289000000
         }
       ],
       "lastReviews": [
         {
-          "id": "r_03",
-          "recipeId": "rec_02",
-          "userId": "u_anna",
-          "userName": "Anna",
-          "userAvatar": "url_anna_pic",
-          "rating": 5,
-          "comment": "The best pizza dough recipe I've tried.",
-          "imageUrl": "url_pizza_pic",
-          "createdAt": 1713292000000,
-          "replies": []
+          "id": "r_03", "recipeId": "rec_02", "userId": "104", "userName": "annaneri42",
+          "firstName": "Anna", "lastName": "Neri", "userAvatar": "url_anna_pic",
+          "rating": 5, "comment": "The best pizza dough recipe I've tried.",
+          "imageUrl": "url_pizza_pic", "createdAt": 1713292000000, "replies": []
+        },
+        {
+          "id": "r_04", "recipeId": "rec_02", "userId": "102", "userName": "johnnycook",
+          "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
+          "rating": 4, "comment": "Turned out great, though it took a while to rise.",
+          "imageUrl": "", "createdAt": 1713293000000, "replies": []
         }
-      ]
+      ],
+      "numStars": 9.0,
+      "numReviews": 2
     },
     {
       "id": "rec_03",
       "title": "Simple Sponge Cake",
       "author": {
-        "userId": "101",
-        "firstName": "Maria",
-        "lastName": "Rossi",
+        "userId": "101", "firstName": "Maria", "lastName": "Rossi",
         "profilePicUrl": "url_maria_pic"
       },
       "description": "A light and airy traditional sponge cake.",
-      "difficulty": 1,
-      "costRange": 0,
-      "prepMinTime": 45,
-      "servings": 8,
-      "culture": "International",
-      "dietaryRestrictions": [
-        "Vegetarian"
-      ],
-      "type": "Dessert",
-      "storingOptions": [
-        0
-      ],
-      "allergens": [
-        "Gluten",
-        "Eggs",
-        "Milk"
-      ],
+      "difficulty": 1, "costRange": 0, "prepMinTime": 45, "servings": 8,
+      "culture": "Italian", "dietaryRestrictions": ["Vegetarian"], "type": "Dessert",
+      "storingOptions": [0],
+      "allergens": ["Gluten", "Eggs", "Milk"],
       "ingredients": [
-        {
-          "id": "ing_01",
-          "name": "Flour",
-          "quantityPerPersonUnit": 25.0,
-          "liquid": false,
-          "unit": "gr"
-        },
-        {
-          "id": "ing_02",
-          "name": "Sugar",
-          "quantityPerPersonUnit": 25.0,
-          "liquid": false,
-          "unit": "gr"
-        },
-        {
-          "id": "ing_03",
-          "name": "Eggs",
-          "quantityPerPersonUnit": 0.5,
-          "liquid": false,
-          "unit": "u"
-        },
-        {
-          "id": "ing_09",
-          "name": "Butter",
-          "quantityPerPersonUnit": 25.0,
-          "liquid": false,
-          "unit": "gr"
-        }
+        { "id": "ing_01", "name": "Flour", "quantityPerPersonUnit": 25.0, "liquid": false, "unit": "gr" },
+        { "id": "ing_02", "name": "Sugar", "quantityPerPersonUnit": 25.0, "liquid": false, "unit": "gr" },
+        { "id": "ing_03", "name": "Eggs", "quantityPerPersonUnit": 0.5, "liquid": false, "unit": "u" },
+        { "id": "ing_09", "name": "Butter", "quantityPerPersonUnit": 25.0, "liquid": false, "unit": "gr" }
       ],
       "steps": [
         "Preheat the oven to 180C (350F).",
@@ -900,93 +481,41 @@
       ],
       "lastTips": [
         {
-          "id": "t_04",
-          "recipeId": "rec_03",
-          "userId": "u_luigi",
-          "userName": "Luigi",
-          "userAvatar": "url_luigi_pic",
+          "id": "t_04", "recipeId": "rec_03", "userId": "103", "userName": "chefgigio",
+          "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
           "content": "Make sure your eggs are at room temperature before baking.",
           "createdAt": 1713283000000
         }
       ],
       "lastReviews": [
         {
-          "id": "r_05",
-          "recipeId": "rec_03",
-          "userId": "u_luigi",
-          "userName": "Luigi",
-          "userAvatar": "url_luigi_pic",
-          "rating": 5,
-          "comment": "So fluffy! Reminds me of my nonna's cake.",
-          "imageUrl": "",
-          "createdAt": 1713294000000,
-          "replies": []
+          "id": "r_05", "recipeId": "rec_03", "userId": "103", "userName": "chefgigio",
+          "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
+          "rating": 5, "comment": "So fluffy! Reminds me of my nonna's cake.",
+          "imageUrl": "", "createdAt": 1713294000000, "replies": []
         }
-      ]
+      ],
+      "numStars": 5.0,
+      "numReviews": 1
     },
     {
       "id": "rec_04",
       "title": "Garlic Butter Chicken",
       "author": {
-        "userId": "u_john",
-        "firstName": "John",
-        "lastName": "Doe",
+        "userId": "102", "firstName": "John", "lastName": "Doe",
         "profilePicUrl": "url_john_pic"
       },
       "description": "Quick and juicy pan-seared chicken.",
-      "difficulty": 0,
-      "costRange": 1,
-      "prepMinTime": 20,
-      "servings": 2,
-      "culture": "American",
-      "dietaryRestrictions": [
-        "Gluten-Free",
-        "Low-Carb"
-      ],
-      "type": "Main Course",
-      "storingOptions": [
-        0,
-        1
-      ],
-      "allergens": [
-        "Milk"
-      ],
+      "difficulty": 0, "costRange": 1, "prepMinTime": 20, "servings": 2,
+      "culture": "American", "dietaryRestrictions": ["Gluten-Free", "Low-Carb"], "type": "Main Course",
+      "storingOptions": [0, 1],
+      "allergens": ["Milk"],
       "ingredients": [
-        {
-          "id": "ing_16",
-          "name": "Chicken Breast",
-          "quantityPerPersonUnit": 200.0,
-          "liquid": false,
-          "unit": "gr"
-        },
-        {
-          "id": "ing_09",
-          "name": "Butter",
-          "quantityPerPersonUnit": 15.0,
-          "liquid": false,
-          "unit": "gr"
-        },
-        {
-          "id": "ing_10",
-          "name": "Garlic",
-          "quantityPerPersonUnit": 5.0,
-          "liquid": false,
-          "unit": "cloves"
-        },
-        {
-          "id": "ing_06",
-          "name": "Salt",
-          "quantityPerPersonUnit": 2.0,
-          "liquid": false,
-          "unit": "tsp"
-        },
-        {
-          "id": "ing_07",
-          "name": "Black Pepper",
-          "quantityPerPersonUnit": 1.0,
-          "liquid": false,
-          "unit": "tsp"
-        }
+        { "id": "ing_16", "name": "Chicken Breast", "quantityPerPersonUnit": 200.0, "liquid": false, "unit": "gr" },
+        { "id": "ing_09", "name": "Butter", "quantityPerPersonUnit": 15.0, "liquid": false, "unit": "gr" },
+        { "id": "ing_10", "name": "Garlic", "quantityPerPersonUnit": 5.0, "liquid": false, "unit": "cloves" },
+        { "id": "ing_06", "name": "Salt", "quantityPerPersonUnit": 2.0, "liquid": false, "unit": "tsp" },
+        { "id": "ing_07", "name": "Black Pepper", "quantityPerPersonUnit": 1.0, "liquid": false, "unit": "tsp" }
       ],
       "steps": [
         "Season the chicken breasts with salt and pepper.",
@@ -996,96 +525,46 @@
       ],
       "lastTips": [
         {
-          "id": "t_05",
-          "recipeId": "rec_04",
-          "userId": "101",
-          "userName": "Maria",
-          "userAvatar": "url_maria_pic",
+          "id": "t_05", "recipeId": "rec_04", "userId": "101", "userName": "mariuccia1954",
+          "firstName": "Maria", "lastName": "Rossi", "userAvatar": "url_maria_pic",
           "content": "Don't overcook the chicken breast, take it off the heat right at 165F.",
           "createdAt": 1713284000000
         }
       ],
       "lastReviews": [
         {
-          "id": "r_06",
-          "recipeId": "rec_04",
-          "userId": "101",
-          "userName": "Maria",
-          "userAvatar": "url_maria_pic",
-          "rating": 4,
-          "comment": "Very quick and easy dinner, John.",
-          "imageUrl": "",
-          "createdAt": 1713295000000,
-          "replies": []
+          "id": "r_06", "recipeId": "rec_04", "userId": "101", "userName": "mariuccia1954",
+          "firstName": "Maria", "lastName": "Rossi", "userAvatar": "url_maria_pic",
+          "rating": 4, "comment": "Very quick and easy dinner, John.",
+          "imageUrl": "", "createdAt": 1713295000000, "replies": []
         },
         {
-          "id": "r_07",
-          "recipeId": "rec_04",
-          "userId": "u_anna",
-          "userName": "Anna",
-          "userAvatar": "url_anna_pic",
-          "rating": 3,
-          "comment": "A bit plain, I recommend adding some paprika.",
-          "imageUrl": "",
-          "createdAt": 1713296000000,
-          "replies": []
+          "id": "r_07", "recipeId": "rec_04", "userId": "104", "userName": "annaneri42",
+          "firstName": "Anna", "lastName": "Neri", "userAvatar": "url_anna_pic",
+          "rating": 3, "comment": "A bit plain, I recommend adding some paprika.",
+          "imageUrl": "", "createdAt": 1713296000000, "replies": []
         }
-      ]
+      ],
+      "numStars": 7.0,
+      "numReviews": 2
     },
     {
       "id": "rec_05",
       "title": "Spaghetti Aglio e Olio",
       "author": {
-        "userId": "u_luigi",
-        "firstName": "Luigi",
-        "lastName": "Verdi",
+        "userId": "103", "firstName": "Luigi", "lastName": "Verdi",
         "profilePicUrl": "url_luigi_pic"
       },
       "description": "The ultimate late-night Italian pasta dish.",
-      "difficulty": 0,
-      "costRange": 0,
-      "prepMinTime": 15,
-      "servings": 2,
-      "culture": "Italian",
-      "dietaryRestrictions": [
-        "Vegan"
-      ],
-      "type": "Main Course",
-      "storingOptions": [
-        0
-      ],
-      "allergens": [
-        "Gluten"
-      ],
+      "difficulty": 0, "costRange": 0, "prepMinTime": 15, "servings": 2,
+      "culture": "Italian", "dietaryRestrictions": ["Vegan"], "type": "Main Course",
+      "storingOptions": [0],
+      "allergens": ["Gluten"],
       "ingredients": [
-        {
-          "id": "ing_13",
-          "name": "Spaghetti",
-          "quantityPerPersonUnit": 120.0,
-          "liquid": false,
-          "unit": "gr"
-        },
-        {
-          "id": "ing_08",
-          "name": "Olive Oil",
-          "quantityPerPersonUnit": 30.0,
-          "liquid": true,
-          "unit": "ml"
-        },
-        {
-          "id": "ing_10",
-          "name": "Garlic",
-          "quantityPerPersonUnit": 10.0,
-          "liquid": false,
-          "unit": "cloves"
-        },
-        {
-          "id": "ing_06",
-          "name": "Salt",
-          "quantityPerPersonUnit": 2.0,
-          "liquid": false,
-          "unit": "tsp"
-        }
+        { "id": "ing_13", "name": "Spaghetti", "quantityPerPersonUnit": 120.0, "liquid": false, "unit": "gr" },
+        { "id": "ing_08", "name": "Olive Oil", "quantityPerPersonUnit": 30.0, "liquid": true, "unit": "ml" },
+        { "id": "ing_10", "name": "Garlic", "quantityPerPersonUnit": 10.0, "liquid": false, "unit": "cloves" },
+        { "id": "ing_06", "name": "Salt", "quantityPerPersonUnit": 2.0, "liquid": false, "unit": "tsp" }
       ],
       "steps": [
         "Boil spaghetti in salted water until al dente.",
@@ -1095,97 +574,46 @@
       ],
       "lastTips": [
         {
-          "id": "t_06",
-          "recipeId": "rec_05",
-          "userId": "u_anna",
-          "userName": "Anna",
-          "userAvatar": "url_anna_pic",
+          "id": "t_06", "recipeId": "rec_05", "userId": "104", "userName": "annaneri42",
+          "firstName": "Anna", "lastName": "Neri", "userAvatar": "url_anna_pic",
           "content": "Toast the garlic until lightly golden, do not let it burn!",
           "createdAt": 1713285000000
         }
       ],
       "lastReviews": [
         {
-          "id": "r_08",
-          "recipeId": "rec_05",
-          "userId": "u_john",
-          "userName": "John",
-          "userAvatar": "url_john_pic",
-          "rating": 5,
-          "comment": "Classic Italian late-night meal.",
-          "imageUrl": "url_aglio_pic",
-          "createdAt": 1713297000000,
-          "replies": []
+          "id": "r_08", "recipeId": "rec_05", "userId": "102", "userName": "johnnycook",
+          "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
+          "rating": 5, "comment": "Classic Italian late-night meal.",
+          "imageUrl": "url_aglio_pic", "createdAt": 1713297000000, "replies": []
         },
         {
-          "id": "r_09",
-          "recipeId": "rec_05",
-          "userId": "101",
-          "userName": "Maria",
-          "userAvatar": "url_maria_pic",
-          "rating": 5,
-          "comment": "Simple perfection, Luigi.",
-          "imageUrl": "",
-          "createdAt": 1713298000000,
-          "replies": []
+          "id": "r_09", "recipeId": "rec_05", "userId": "101", "userName": "mariuccia1954",
+          "firstName": "Maria", "lastName": "Rossi", "userAvatar": "url_maria_pic",
+          "rating": 5, "comment": "Simple perfection, Luigi.",
+          "imageUrl": "", "createdAt": 1713298000000, "replies": []
         }
-      ]
+      ],
+      "numStars": 10.0,
+      "numReviews": 2
     },
     {
       "id": "rec_06",
       "title": "Egg Fried Rice",
       "author": {
-        "userId": "u_anna",
-        "firstName": "Anna",
-        "lastName": "Neri",
+        "userId": "104", "firstName": "Anna", "lastName": "Neri",
         "profilePicUrl": "url_anna_pic"
       },
       "description": "A quick and versatile Asian-style fried rice.",
-      "difficulty": 0,
-      "costRange": 0,
-      "prepMinTime": 15,
-      "servings": 2,
-      "culture": "Asian",
-      "dietaryRestrictions": [
-        "Vegetarian"
-      ],
-      "type": "Main Course",
-      "storingOptions": [
-        0
-      ],
-      "allergens": [
-        "Eggs",
-        "Soy"
-      ],
+      "difficulty": 0, "costRange": 0, "prepMinTime": 15, "servings": 2,
+      "culture": "Asian", "dietaryRestrictions": ["Vegetarian"], "type": "Main Course",
+      "storingOptions": [0],
+      "allergens": ["Eggs", "Soy"],
       "ingredients": [
-        {
-          "id": "ing_17",
-          "name": "Rice",
-          "quantityPerPersonUnit": 100.0,
-          "liquid": false,
-          "unit": "gr"
-        },
-        {
-          "id": "ing_03",
-          "name": "Eggs",
-          "quantityPerPersonUnit": 1.0,
-          "liquid": false,
-          "unit": "u"
-        },
-        {
-          "id": "ing_18",
-          "name": "Soy Sauce",
-          "quantityPerPersonUnit": 15.0,
-          "liquid": true,
-          "unit": "ml"
-        },
-        {
-          "id": "ing_11",
-          "name": "Onion",
-          "quantityPerPersonUnit": 25.0,
-          "liquid": false,
-          "unit": "u"
-        }
+        { "id": "ing_17", "name": "Rice", "quantityPerPersonUnit": 100.0, "liquid": false, "unit": "gr" },
+        { "id": "ing_03", "name": "Eggs", "quantityPerPersonUnit": 1.0, "liquid": false, "unit": "u" },
+        { "id": "ing_18", "name": "Soy Sauce", "quantityPerPersonUnit": 15.0, "liquid": true, "unit": "ml" },
+        { "id": "ing_11", "name": "Onion", "quantityPerPersonUnit": 25.0, "liquid": false, "unit": "u" }
       ],
       "steps": [
         "Cook the rice and ideally let it chill overnight.",
@@ -1195,98 +623,46 @@
       ],
       "lastTips": [
         {
-          "id": "t_07",
-          "recipeId": "rec_06",
-          "userId": "101",
-          "userName": "Maria",
-          "userAvatar": "url_maria_pic",
+          "id": "t_07", "recipeId": "rec_06", "userId": "101", "userName": "mariuccia1954",
+          "firstName": "Maria", "lastName": "Rossi", "userAvatar": "url_maria_pic",
           "content": "Day-old cold rice is the secret to perfect fried rice.",
           "createdAt": 1713286000000
         }
       ],
       "lastReviews": [
         {
-          "id": "r_10",
-          "recipeId": "rec_06",
-          "userId": "u_luigi",
-          "userName": "Luigi",
-          "userAvatar": "url_luigi_pic",
-          "rating": 4,
-          "comment": "Great way to use leftover rice.",
-          "imageUrl": "",
-          "createdAt": 1713299000000,
-          "replies": []
+          "id": "r_10", "recipeId": "rec_06", "userId": "103", "userName": "chefgigio",
+          "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
+          "rating": 4, "comment": "Great way to use leftover rice.",
+          "imageUrl": "", "createdAt": 1713299000000, "replies": []
         },
         {
-          "id": "r_11",
-          "recipeId": "rec_06",
-          "userId": "u_john",
-          "userName": "John",
-          "userAvatar": "url_john_pic",
-          "rating": 5,
-          "comment": "My kids loved it!",
-          "imageUrl": "",
-          "createdAt": 1713300000000,
-          "replies": []
+          "id": "r_11", "recipeId": "rec_06", "userId": "102", "userName": "johnnycook",
+          "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
+          "rating": 5, "comment": "My kids loved it!",
+          "imageUrl": "", "createdAt": 1713300000000, "replies": []
         }
-      ]
+      ],
+      "numStars": 9.0,
+      "numReviews": 2
     },
     {
       "id": "rec_07",
       "title": "Tomato Basil Soup",
       "author": {
-        "userId": "u_anna",
-        "firstName": "Anna",
-        "lastName": "Neri",
+        "userId": "104", "firstName": "Anna", "lastName": "Neri",
         "profilePicUrl": "url_anna_pic"
       },
       "description": "A creamy and comforting tomato soup.",
-      "difficulty": 1,
-      "costRange": 1,
-      "prepMinTime": 30,
-      "servings": 4,
-      "culture": "International",
-      "dietaryRestrictions": [
-        "Vegetarian",
-        "Gluten-Free"
-      ],
-      "type": "Appetizer",
-      "storingOptions": [
-        0,
-        1
-      ],
-      "allergens": [
-        "Milk"
-      ],
+      "difficulty": 1, "costRange": 1, "prepMinTime": 30, "servings": 4,
+      "culture": "Italian", "dietaryRestrictions": ["Vegetarian", "Gluten-Free"], "type": "Appetizer",
+      "storingOptions": [0, 1],
+      "allergens": ["Milk"],
       "ingredients": [
-        {
-          "id": "ing_12",
-          "name": "Tomato Puree",
-          "quantityPerPersonUnit": 200.0,
-          "liquid": true,
-          "unit": "ml"
-        },
-        {
-          "id": "ing_19",
-          "name": "Fresh Basil",
-          "quantityPerPersonUnit": 10.0,
-          "liquid": false,
-          "unit": "leaves"
-        },
-        {
-          "id": "ing_04",
-          "name": "Milk",
-          "quantityPerPersonUnit": 50.0,
-          "liquid": true,
-          "unit": "ml"
-        },
-        {
-          "id": "ing_11",
-          "name": "Onion",
-          "quantityPerPersonUnit": 25.0,
-          "liquid": false,
-          "unit": "u"
-        }
+        { "id": "ing_12", "name": "Tomato Puree", "quantityPerPersonUnit": 200.0, "liquid": true, "unit": "ml" },
+        { "id": "ing_19", "name": "Fresh Basil", "quantityPerPersonUnit": 10.0, "liquid": false, "unit": "leaves" },
+        { "id": "ing_04", "name": "Milk", "quantityPerPersonUnit": 50.0, "liquid": true, "unit": "ml" },
+        { "id": "ing_11", "name": "Onion", "quantityPerPersonUnit": 25.0, "liquid": false, "unit": "u" }
       ],
       "steps": [
         "Sauté onions until translucent.",
@@ -1296,97 +672,46 @@
       ],
       "lastTips": [
         {
-          "id": "t_08",
-          "recipeId": "rec_07",
-          "userId": "u_luigi",
-          "userName": "Luigi",
-          "userAvatar": "url_luigi_pic",
+          "id": "t_08", "recipeId": "rec_07", "userId": "103", "userName": "chefgigio",
+          "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
           "content": "A pinch of sugar balances the acidity of the tomatoes.",
           "createdAt": 1713287000000
         }
       ],
       "lastReviews": [
         {
-          "id": "r_12",
-          "recipeId": "rec_07",
-          "userId": "u_anna",
-          "userName": "Anna",
-          "userAvatar": "url_anna_pic",
-          "rating": 4,
-          "comment": "Warm and comforting for winter.",
-          "imageUrl": "",
-          "createdAt": 1713301000000,
-          "replies": []
+          "id": "r_12", "recipeId": "rec_07", "userId": "104", "userName": "annaneri42",
+          "firstName": "Anna", "lastName": "Neri", "userAvatar": "url_anna_pic",
+          "rating": 4, "comment": "Warm and comforting for winter.",
+          "imageUrl": "", "createdAt": 1713301000000, "replies": []
         },
         {
-          "id": "r_13",
-          "recipeId": "rec_07",
-          "userId": "101",
-          "userName": "Maria",
-          "userAvatar": "url_maria_pic",
-          "rating": 5,
-          "comment": "Delicious! I added grilled cheese on the side.",
-          "imageUrl": "url_soup_pic",
-          "createdAt": 1713302000000,
-          "replies": []
+          "id": "r_13", "recipeId": "rec_07", "userId": "101", "userName": "mariuccia1954",
+          "firstName": "Maria", "lastName": "Rossi", "userAvatar": "url_maria_pic",
+          "rating": 5, "comment": "Delicious! I added grilled cheese on the side.",
+          "imageUrl": "url_soup_pic", "createdAt": 1713302000000, "replies": []
         }
-      ]
+      ],
+      "numStars": 9.0,
+      "numReviews": 2
     },
     {
       "id": "rec_08",
       "title": "Parmesan Crusted Chicken",
       "author": {
-        "userId": "u_john",
-        "firstName": "John",
-        "lastName": "Doe",
+        "userId": "102", "firstName": "John", "lastName": "Doe",
         "profilePicUrl": "url_john_pic"
       },
       "description": "Crispy chicken breasts with a cheesy crust.",
-      "difficulty": 1,
-      "costRange": 2,
-      "prepMinTime": 30,
-      "servings": 2,
-      "culture": "Italian-American",
-      "dietaryRestrictions": [
-        "Low-Carb"
-      ],
-      "type": "Main Course",
-      "storingOptions": [
-        0
-      ],
-      "allergens": [
-        "Milk",
-        "Eggs"
-      ],
+      "difficulty": 1, "costRange": 2, "prepMinTime": 30, "servings": 2,
+      "culture": "American", "dietaryRestrictions": ["Low-Carb"], "type": "Main Course",
+      "storingOptions": [0],
+      "allergens": ["Milk", "Eggs"],
       "ingredients": [
-        {
-          "id": "ing_16",
-          "name": "Chicken Breast",
-          "quantityPerPersonUnit": 200.0,
-          "liquid": false,
-          "unit": "gr"
-        },
-        {
-          "id": "ing_15",
-          "name": "Parmesan Cheese",
-          "quantityPerPersonUnit": 50.0,
-          "liquid": false,
-          "unit": "gr"
-        },
-        {
-          "id": "ing_03",
-          "name": "Eggs",
-          "quantityPerPersonUnit": 0.5,
-          "liquid": false,
-          "unit": "u"
-        },
-        {
-          "id": "ing_08",
-          "name": "Olive Oil",
-          "quantityPerPersonUnit": 20.0,
-          "liquid": true,
-          "unit": "ml"
-        }
+        { "id": "ing_16", "name": "Chicken Breast", "quantityPerPersonUnit": 200.0, "liquid": false, "unit": "gr" },
+        { "id": "ing_15", "name": "Parmesan Cheese", "quantityPerPersonUnit": 50.0, "liquid": false, "unit": "gr" },
+        { "id": "ing_03", "name": "Eggs", "quantityPerPersonUnit": 0.5, "liquid": false, "unit": "u" },
+        { "id": "ing_08", "name": "Olive Oil", "quantityPerPersonUnit": 20.0, "liquid": true, "unit": "ml" }
       ],
       "steps": [
         "Dip chicken breasts into beaten eggs.",
@@ -1396,98 +721,47 @@
       ],
       "lastTips": [
         {
-          "id": "t_09",
-          "recipeId": "rec_08",
-          "userId": "u_john",
-          "userName": "John",
-          "userAvatar": "url_john_pic",
+          "id": "t_09", "recipeId": "rec_08", "userId": "102", "userName": "johnnycook",
+          "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
           "content": "You can mix breadcrumbs with the parmesan for extra crunch.",
           "createdAt": 1713288000000
         }
       ],
       "lastReviews": [
         {
-          "id": "r_14",
-          "recipeId": "rec_08",
-          "userId": "u_luigi",
-          "userName": "Luigi",
-          "userAvatar": "url_luigi_pic",
-          "rating": 5,
-          "comment": "That parmesan crust is unbeatable.",
-          "imageUrl": "",
-          "createdAt": 1713303000000,
-          "replies": []
+          "id": "r_14", "recipeId": "rec_08", "userId": "103", "userName": "chefgigio",
+          "firstName": "Luigi", "lastName": "Verdi", "userAvatar": "url_luigi_pic",
+          "rating": 5, "comment": "That parmesan crust is unbeatable.",
+          "imageUrl": "", "createdAt": 1713303000000, "replies": []
         },
         {
-          "id": "r_15",
-          "recipeId": "rec_08",
-          "userId": "u_john",
-          "userName": "John",
-          "userAvatar": "url_john_pic",
-          "rating": 4,
-          "comment": "Turned out quite crispy, very nice.",
-          "imageUrl": "",
-          "createdAt": 1713304000000,
-          "replies": []
+          "id": "r_15", "recipeId": "rec_08", "userId": "102", "userName": "johnnycook",
+          "firstName": "John", "lastName": "Doe", "userAvatar": "url_john_pic",
+          "rating": 4, "comment": "Turned out quite crispy, very nice.",
+          "imageUrl": "", "createdAt": 1713304000000, "replies": []
         }
-      ]
+      ],
+      "numStars": 9.0,
+      "numReviews": 2
     },
     {
       "id": "rec_09",
       "title": "Classic Carbonara",
       "author": {
-        "userId": "u_luigi",
-        "firstName": "Luigi",
-        "lastName": "Verdi",
+        "userId": "103", "firstName": "Luigi", "lastName": "Verdi",
         "profilePicUrl": "url_luigi_pic"
       },
       "description": "A traditional Roman pasta dish with eggs, cheese, and guanciale.",
-      "difficulty": 2,
-      "costRange": 1,
-      "prepMinTime": 20,
-      "servings": 2,
-      "culture": "Italian",
-      "dietaryRestrictions": [],
-      "type": "Main Course",
-      "storingOptions": [
-        0
-      ],
-      "allergens": [
-        "Gluten",
-        "Eggs",
-        "Milk"
-      ],
+      "difficulty": 2, "costRange": 1, "prepMinTime": 20, "servings": 2,
+      "culture": "Italian", "dietaryRestrictions": [], "type": "Main Course",
+      "storingOptions": [0],
+      "allergens": ["Gluten", "Eggs", "Milk"],
       "ingredients": [
-        {
-          "id": "ing_13",
-          "name": "Spaghetti",
-          "quantityPerPersonUnit": 100.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_22",
-          "name": "Guanciale",
-          "quantityPerPersonUnit": 50.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_21",
-          "name": "Pecorino Romano",
-          "quantityPerPersonUnit": 30.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_03",
-          "name": "Eggs",
-          "quantityPerPersonUnit": 1.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_07",
-          "name": "Black Pepper",
-          "quantityPerPersonUnit": 1.0,
-          "liquid": false
-        }
+        { "id": "ing_13", "name": "Spaghetti", "quantityPerPersonUnit": 100.0, "liquid": false },
+        { "id": "ing_22", "name": "Guanciale", "quantityPerPersonUnit": 50.0, "liquid": false },
+        { "id": "ing_21", "name": "Pecorino Romano", "quantityPerPersonUnit": 30.0, "liquid": false },
+        { "id": "ing_03", "name": "Eggs", "quantityPerPersonUnit": 1.0, "liquid": false },
+        { "id": "ing_07", "name": "Black Pepper", "quantityPerPersonUnit": 1.0, "liquid": false }
       ],
       "steps": [
         "Boil spaghetti in salted water.",
@@ -1496,66 +770,26 @@
         "Drain pasta and toss with guanciale.",
         "Remove from heat and quickly stir in the egg mixture to create a creamy sauce."
       ],
-      "lastTips": [],
-      "lastReviews": []
+      "lastTips": [], "lastReviews": [], "numStars": 0.0, "numReviews": 0
     },
     {
       "id": "rec_10",
       "title": "Greek Salad",
       "author": {
-        "userId": "u_anna",
-        "firstName": "Anna",
-        "lastName": "Neri",
+        "userId": "104", "firstName": "Anna", "lastName": "Neri",
         "profilePicUrl": "url_anna_pic"
       },
       "description": "Fresh and vibrant Mediterranean salad.",
-      "difficulty": 0,
-      "costRange": 1,
-      "prepMinTime": 15,
-      "servings": 2,
-      "culture": "Greek",
-      "dietaryRestrictions": [
-        "Vegetarian",
-        "Gluten-Free"
-      ],
-      "type": "Side Dish",
-      "storingOptions": [
-        0
-      ],
-      "allergens": [
-        "Milk"
-      ],
+      "difficulty": 0, "costRange": 1, "prepMinTime": 15, "servings": 2,
+      "culture": "French", "dietaryRestrictions": ["Vegetarian", "Gluten-Free"], "type": "Side Dish",
+      "storingOptions": [0],
+      "allergens": ["Milk"],
       "ingredients": [
-        {
-          "id": "ing_24",
-          "name": "Cucumber",
-          "quantityPerPersonUnit": 100.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_23",
-          "name": "Feta Cheese",
-          "quantityPerPersonUnit": 50.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_25",
-          "name": "Olives",
-          "quantityPerPersonUnit": 20.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_08",
-          "name": "Olive Oil",
-          "quantityPerPersonUnit": 15.0,
-          "liquid": true
-        },
-        {
-          "id": "ing_11",
-          "name": "Onion",
-          "quantityPerPersonUnit": 20.0,
-          "liquid": false
-        }
+        { "id": "ing_24", "name": "Cucumber", "quantityPerPersonUnit": 100.0, "liquid": false },
+        { "id": "ing_23", "name": "Feta Cheese", "quantityPerPersonUnit": 50.0, "liquid": false },
+        { "id": "ing_25", "name": "Olives", "quantityPerPersonUnit": 20.0, "liquid": false },
+        { "id": "ing_08", "name": "Olive Oil", "quantityPerPersonUnit": 15.0, "liquid": true },
+        { "id": "ing_11", "name": "Onion", "quantityPerPersonUnit": 20.0, "liquid": false }
       ],
       "steps": [
         "Chop cucumber, tomatoes (optional), and onions.",
@@ -1563,57 +797,25 @@
         "Top with a large slice of feta cheese.",
         "Drizzle with olive oil and sprinkle with oregano if available."
       ],
-      "lastTips": [],
-      "lastReviews": []
+      "lastTips": [], "lastReviews": [], "numStars": 0.0, "numReviews": 0
     },
     {
       "id": "rec_11",
       "title": "Quick Beef Tacos",
       "author": {
-        "userId": "u_john",
-        "firstName": "John",
-        "lastName": "Doe",
+        "userId": "102", "firstName": "John", "lastName": "Doe",
         "profilePicUrl": "url_john_pic"
       },
       "description": "Easy and flavorful tacos for a busy weeknight.",
-      "difficulty": 1,
-      "costRange": 2,
-      "prepMinTime": 25,
-      "servings": 3,
-      "culture": "Mexican",
-      "dietaryRestrictions": [],
-      "type": "Main Course",
-      "storingOptions": [
-        0
-      ],
-      "allergens": [
-        "Gluten"
-      ],
+      "difficulty": 1, "costRange": 2, "prepMinTime": 25, "servings": 3,
+      "culture": "Mexican", "dietaryRestrictions": [], "type": "Main Course",
+      "storingOptions": [0],
+      "allergens": ["Gluten"],
       "ingredients": [
-        {
-          "id": "ing_14",
-          "name": "Minced Beef",
-          "quantityPerPersonUnit": 150.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_26",
-          "name": "Tortillas",
-          "quantityPerPersonUnit": 2.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_11",
-          "name": "Onion",
-          "quantityPerPersonUnit": 30.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_10",
-          "name": "Garlic",
-          "quantityPerPersonUnit": 5.0,
-          "liquid": false
-        }
+        { "id": "ing_14", "name": "Minced Beef", "quantityPerPersonUnit": 150.0, "liquid": false },
+        { "id": "ing_26", "name": "Tortillas", "quantityPerPersonUnit": 2.0, "liquid": false },
+        { "id": "ing_11", "name": "Onion", "quantityPerPersonUnit": 30.0, "liquid": false },
+        { "id": "ing_10", "name": "Garlic", "quantityPerPersonUnit": 5.0, "liquid": false }
       ],
       "steps": [
         "Brown the minced beef in a pan with onions and garlic.",
@@ -1621,66 +823,26 @@
         "Warm the tortillas in a separate pan.",
         "Fill tortillas with beef and top with your favorite toppings."
       ],
-      "lastTips": [],
-      "lastReviews": []
+      "lastTips": [], "lastReviews": [], "numStars": 0.0, "numReviews": 0
     },
     {
       "id": "rec_12",
       "title": "Creamy Mushroom Risotto",
       "author": {
-        "userId": "101",
-        "firstName": "Maria",
-        "lastName": "Rossi",
+        "userId": "101", "firstName": "Maria", "lastName": "Rossi",
         "profilePicUrl": "url_maria_pic"
       },
       "description": "Rich and comforting Italian rice dish.",
-      "difficulty": 2,
-      "costRange": 1,
-      "prepMinTime": 40,
-      "servings": 2,
-      "culture": "Italian",
-      "dietaryRestrictions": [
-        "Vegetarian",
-        "Gluten-Free"
-      ],
-      "type": "Main Course",
-      "storingOptions": [
-        0
-      ],
-      "allergens": [
-        "Milk"
-      ],
+      "difficulty": 2, "costRange": 1, "prepMinTime": 40, "servings": 2,
+      "culture": "Italian", "dietaryRestrictions": ["Vegetarian", "Gluten-Free"], "type": "Main Course",
+      "storingOptions": [0],
+      "allergens": ["Milk"],
       "ingredients": [
-        {
-          "id": "ing_17",
-          "name": "Rice",
-          "quantityPerPersonUnit": 80.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_27",
-          "name": "Mushrooms",
-          "quantityPerPersonUnit": 100.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_09",
-          "name": "Butter",
-          "quantityPerPersonUnit": 20.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_15",
-          "name": "Parmesan Cheese",
-          "quantityPerPersonUnit": 20.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_11",
-          "name": "Onion",
-          "quantityPerPersonUnit": 20.0,
-          "liquid": false
-        }
+        { "id": "ing_17", "name": "Rice", "quantityPerPersonUnit": 80.0, "liquid": false },
+        { "id": "ing_27", "name": "Mushrooms", "quantityPerPersonUnit": 100.0, "liquid": false },
+        { "id": "ing_09", "name": "Butter", "quantityPerPersonUnit": 20.0, "liquid": false },
+        { "id": "ing_15", "name": "Parmesan Cheese", "quantityPerPersonUnit": 20.0, "liquid": false },
+        { "id": "ing_11", "name": "Onion", "quantityPerPersonUnit": 20.0, "liquid": false }
       ],
       "steps": [
         "Sauté onions and mushrooms in butter.",
@@ -1688,65 +850,26 @@
         "Add hot broth (or water) one ladle at a time, stirring constantly.",
         "When rice is al dente, stir in more butter and Parmesan cheese."
       ],
-      "lastTips": [],
-      "lastReviews": []
+      "lastTips": [], "lastReviews": [], "numStars": 0.0, "numReviews": 0
     },
     {
       "id": "rec_13",
       "title": "Fluffy Pancakes",
       "author": {
-        "userId": "u_anna",
-        "firstName": "Anna",
-        "lastName": "Neri",
+        "userId": "104", "firstName": "Anna", "lastName": "Neri",
         "profilePicUrl": "url_anna_pic"
       },
       "description": "Classic American breakfast pancakes.",
-      "difficulty": 1,
-      "costRange": 0,
-      "prepMinTime": 20,
-      "servings": 2,
-      "culture": "American",
-      "dietaryRestrictions": [
-        "Vegetarian"
-      ],
-      "type": "Breakfast",
-      "storingOptions": [
-        0
-      ],
-      "allergens": [
-        "Gluten", "Eggs", "Milk"
-      ],
+      "difficulty": 1, "costRange": 0, "prepMinTime": 20, "servings": 2,
+      "culture": "American", "dietaryRestrictions": ["Vegetarian"], "type": "Breakfast",
+      "storingOptions": [0],
+      "allergens": ["Gluten", "Eggs", "Milk"],
       "ingredients": [
-        {
-          "id": "ing_01",
-          "name": "Flour",
-          "quantityPerPersonUnit": 75.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_04",
-          "name": "Milk",
-          "quantityPerPersonUnit": 100.0,
-          "liquid": true
-        },
-        {
-          "id": "ing_03",
-          "name": "Eggs",
-          "quantityPerPersonUnit": 0.5,
-          "liquid": false
-        },
-        {
-          "id": "ing_02",
-          "name": "Sugar",
-          "quantityPerPersonUnit": 10.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_09",
-          "name": "Butter",
-          "quantityPerPersonUnit": 10.0,
-          "liquid": false
-        }
+        { "id": "ing_01", "name": "Flour", "quantityPerPersonUnit": 75.0, "liquid": false },
+        { "id": "ing_04", "name": "Milk", "quantityPerPersonUnit": 100.0, "liquid": true },
+        { "id": "ing_03", "name": "Eggs", "quantityPerPersonUnit": 0.5, "liquid": false },
+        { "id": "ing_02", "name": "Sugar", "quantityPerPersonUnit": 10.0, "liquid": false },
+        { "id": "ing_09", "name": "Butter", "quantityPerPersonUnit": 10.0, "liquid": false }
       ],
       "steps": [
         "Whisk together flour, sugar, and a pinch of salt.",
@@ -1754,67 +877,26 @@
         "Heat a lightly oiled griddle or frying pan over medium-high heat.",
         "Pour or scoop the batter onto the griddle and brown on both sides."
       ],
-      "lastTips": [],
-      "lastReviews": []
+      "lastTips": [], "lastReviews": [], "numStars": 0.0, "numReviews": 0
     },
     {
       "id": "rec_14",
       "title": "Pad Thai",
       "author": {
-        "userId": "u_john",
-        "firstName": "John",
-        "lastName": "Doe",
+        "userId": "102", "firstName": "John", "lastName": "Doe",
         "profilePicUrl": "url_john_pic"
       },
       "description": "Famous Thai stir-fried noodles.",
-      "difficulty": 2,
-      "costRange": 2,
-      "prepMinTime": 30,
-      "servings": 2,
-      "culture": "Thai",
-      "dietaryRestrictions": [
-        "Gluten-Free"
-      ],
-      "type": "Main Course",
-      "storingOptions": [
-        0
-      ],
-      "allergens": [
-        "Eggs",
-        "Peanuts",
-        "Soy"
-      ],
+      "difficulty": 2, "costRange": 2, "prepMinTime": 30, "servings": 2,
+      "culture": "Asian", "dietaryRestrictions": ["Gluten-Free"], "type": "Main Course",
+      "storingOptions": [0],
+      "allergens": ["Eggs", "Peanuts", "Soy"],
       "ingredients": [
-        {
-          "id": "ing_28",
-          "name": "Rice Noodles",
-          "quantityPerPersonUnit": 100.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_03",
-          "name": "Eggs",
-          "quantityPerPersonUnit": 1.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_18",
-          "name": "Soy Sauce",
-          "quantityPerPersonUnit": 20.0,
-          "liquid": true
-        },
-        {
-          "id": "ing_29",
-          "name": "Peanuts",
-          "quantityPerPersonUnit": 20.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_10",
-          "name": "Garlic",
-          "quantityPerPersonUnit": 5.0,
-          "liquid": false
-        }
+        { "id": "ing_28", "name": "Rice Noodles", "quantityPerPersonUnit": 100.0, "liquid": false },
+        { "id": "ing_03", "name": "Eggs", "quantityPerPersonUnit": 1.0, "liquid": false },
+        { "id": "ing_18", "name": "Soy Sauce", "quantityPerPersonUnit": 20.0, "liquid": true },
+        { "id": "ing_29", "name": "Peanuts", "quantityPerPersonUnit": 20.0, "liquid": false },
+        { "id": "ing_10", "name": "Garlic", "quantityPerPersonUnit": 5.0, "liquid": false }
       ],
       "steps": [
         "Soak rice noodles in warm water until soft.",
@@ -1822,59 +904,25 @@
         "Toss in noodles, soy sauce, and a bit of sugar.",
         "Serve topped with crushed peanuts and lime."
       ],
-      "lastTips": [],
-      "lastReviews": []
+      "lastTips": [], "lastReviews": [], "numStars": 0.0, "numReviews": 0
     },
     {
       "id": "rec_15",
       "title": "Hearty Lentil Soup",
       "author": {
-        "userId": "101",
-        "firstName": "Maria",
-        "lastName": "Rossi",
+        "userId": "101", "firstName": "Maria", "lastName": "Rossi",
         "profilePicUrl": "url_maria_pic"
       },
       "description": "Nutritious and filling lentil soup.",
-      "difficulty": 1,
-      "costRange": 0,
-      "prepMinTime": 45,
-      "servings": 4,
-      "culture": "International",
-      "dietaryRestrictions": [
-        "Vegan",
-        "Gluten-Free"
-      ],
-      "type": "Main Course",
-      "storingOptions": [
-        0,
-        1
-      ],
+      "difficulty": 1, "costRange": 0, "prepMinTime": 45, "servings": 4,
+      "culture": "French", "dietaryRestrictions": ["Vegan", "Gluten-Free"], "type": "Main Course",
+      "storingOptions": [0, 1],
       "allergens": [],
       "ingredients": [
-        {
-          "id": "ing_30",
-          "name": "Lentils",
-          "quantityPerPersonUnit": 80.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_11",
-          "name": "Onion",
-          "quantityPerPersonUnit": 30.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_10",
-          "name": "Garlic",
-          "quantityPerPersonUnit": 5.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_08",
-          "name": "Olive Oil",
-          "quantityPerPersonUnit": 15.0,
-          "liquid": true
-        }
+        { "id": "ing_30", "name": "Lentils", "quantityPerPersonUnit": 80.0, "liquid": false },
+        { "id": "ing_11", "name": "Onion", "quantityPerPersonUnit": 30.0, "liquid": false },
+        { "id": "ing_10", "name": "Garlic", "quantityPerPersonUnit": 5.0, "liquid": false },
+        { "id": "ing_08", "name": "Olive Oil", "quantityPerPersonUnit": 15.0, "liquid": true }
       ],
       "steps": [
         "Sauté onions and garlic in olive oil.",
@@ -1882,67 +930,26 @@
         "Simmer for about 30-40 minutes until lentils are tender.",
         "Season with salt and pepper, and blend partially for a creamier texture."
       ],
-      "lastTips": [],
-      "lastReviews": []
+      "lastTips": [], "lastReviews": [], "numStars": 0.0, "numReviews": 0
     },
     {
       "id": "rec_16",
       "title": "Double Chocolate Brownies",
       "author": {
-        "userId": "u_anna",
-        "firstName": "Anna",
-        "lastName": "Neri",
+        "userId": "104", "firstName": "Anna", "lastName": "Neri",
         "profilePicUrl": "url_anna_pic"
       },
       "description": "Fudgy and rich chocolate brownies.",
-      "difficulty": 1,
-      "costRange": 1,
-      "prepMinTime": 40,
-      "servings": 12,
-      "culture": "International",
-      "dietaryRestrictions": [
-        "Vegetarian"
-      ],
-      "type": "Dessert",
-      "storingOptions": [
-        0
-      ],
-      "allergens": [
-        "Gluten",
-        "Eggs",
-        "Milk"
-      ],
+      "difficulty": 1, "costRange": 1, "prepMinTime": 40, "servings": 12,
+      "culture": "American", "dietaryRestrictions": ["Vegetarian"], "type": "Dessert",
+      "storingOptions": [0],
+      "allergens": ["Gluten", "Eggs", "Milk"],
       "ingredients": [
-        {
-          "id": "ing_01",
-          "name": "Flour",
-          "quantityPerPersonUnit": 10.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_02",
-          "name": "Sugar",
-          "quantityPerPersonUnit": 20.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_09",
-          "name": "Butter",
-          "quantityPerPersonUnit": 15.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_31",
-          "name": "Cocoa Powder",
-          "quantityPerPersonUnit": 5.0,
-          "liquid": false
-        },
-        {
-          "id": "ing_32",
-          "name": "Chocolate",
-          "quantityPerPersonUnit": 10.0,
-          "liquid": false
-        }
+        { "id": "ing_01", "name": "Flour", "quantityPerPersonUnit": 10.0, "liquid": false },
+        { "id": "ing_02", "name": "Sugar", "quantityPerPersonUnit": 20.0, "liquid": false },
+        { "id": "ing_09", "name": "Butter", "quantityPerPersonUnit": 15.0, "liquid": false },
+        { "id": "ing_31", "name": "Cocoa Powder", "quantityPerPersonUnit": 5.0, "liquid": false },
+        { "id": "ing_32", "name": "Chocolate", "quantityPerPersonUnit": 10.0, "liquid": false }
       ],
       "steps": [
         "Melt butter and chocolate together.",
@@ -1950,110 +957,58 @@
         "Fold in flour and cocoa powder.",
         "Bake at 180C for 20-25 minutes."
       ],
-      "lastTips": [],
-      "lastReviews": []
+      "lastTips": [], "lastReviews": [], "numStars": 0.0, "numReviews": 0
     },
     {
       "id": "rec_duplicate_01",
       "title": "Maria's Bolognese - My Version",
       "author": {
-        "userId": "u_john",
-        "firstName": "John",
-        "lastName": "Doe",
+        "userId": "102", "firstName": "John", "lastName": "Doe",
         "profilePicUrl": "url_john_pic"
       },
       "originalAuthor": {
-        "userId": "101",
-        "firstName": "Maria",
-        "lastName": "Rossi",
+        "userId": "101", "firstName": "Maria", "lastName": "Rossi",
         "profilePicUrl": "url_maria_pic"
       },
       "description": "John's duplicate of Maria's famous bolognese.",
-      "difficulty": 1,
-      "costRange": 2,
-      "prepMinTime": 90,
-      "servings": 4,
-      "culture": "Italian",
-      "dietaryRestrictions": [],
-      "type": "Main Course",
-      "storingOptions": [
-        0,
-        1
-      ],
-      "allergens": [
-        "Gluten",
-        "Milk"
-      ],
+      "difficulty": 1, "costRange": 2, "prepMinTime": 90, "servings": 4,
+      "culture": "Italian", "dietaryRestrictions": [], "type": "Main Course",
+      "storingOptions": [0, 1],
+      "allergens": ["Gluten", "Milk"],
       "ingredients": [
-        {
-          "id": "ing_13",
-          "name": "Spaghetti",
-          "quantityPerPersonUnit": 100.0,
-          "liquid": false,
-          "unit": "gr"
-        },
-        {
-          "id": "ing_14",
-          "name": "Minced Beef",
-          "quantityPerPersonUnit": 125.0,
-          "liquid": false,
-          "unit": "gr"
-        }
+        { "id": "ing_13", "name": "Spaghetti", "quantityPerPersonUnit": 100.0, "liquid": false, "unit": "gr" },
+        { "id": "ing_14", "name": "Minced Beef", "quantityPerPersonUnit": 125.0, "liquid": false, "unit": "gr" }
       ],
       "steps": [
         "Follow Maria's steps but add extra garlic.",
         "Simmer for 2 hours instead of 1."
       ],
-      "lastTips": [],
-      "lastReviews": []
+      "lastTips": [], "lastReviews": [], "numStars": 0.0, "numReviews": 0
     },
     {
       "id": "rec_duplicate_02",
       "title": "Anna's Pancakes - Sunday Morning",
       "author": {
-        "userId": "u_luigi",
-        "firstName": "Luigi",
-        "lastName": "Verdi",
+        "userId": "103", "firstName": "Luigi", "lastName": "Verdi",
         "profilePicUrl": "url_luigi_pic"
       },
       "originalAuthor": {
-        "userId": "u_anna",
-        "firstName": "Anna",
-        "lastName": "Neri",
+        "userId": "104", "firstName": "Anna", "lastName": "Neri",
         "profilePicUrl": "url_anna_pic"
       },
       "description": "Luigi's copy of Anna's pancakes.",
-      "difficulty": 1,
-      "costRange": 0,
-      "prepMinTime": 20,
-      "servings": 2,
-      "culture": "American",
-      "dietaryRestrictions": [
-        "Vegetarian"
-      ],
-      "type": "Breakfast",
-      "storingOptions": [
-        0
-      ],
-      "allergens": [
-        "Gluten",
-        "Eggs",
-        "Milk"
-      ],
+      "difficulty": 1, "costRange": 0, "prepMinTime": 20, "servings": 2,
+      "culture": "American", "dietaryRestrictions": ["Vegetarian"], "type": "Breakfast",
+      "storingOptions": [0],
+      "allergens": ["Gluten", "Eggs", "Milk"],
       "ingredients": [
-        {
-          "id": "ing_01",
-          "name": "Flour",
-          "quantityPerPersonUnit": 75.0,
-          "liquid": false
-        }
+        { "id": "ing_01", "name": "Flour", "quantityPerPersonUnit": 75.0, "liquid": false }
       ],
       "steps": [
         "Mix ingredients.",
         "Fry until golden."
       ],
-      "lastTips": [],
-      "lastReviews": []
+      "lastTips": [], "lastReviews": [], "numStars": 0.0, "numReviews": 0
     }
   ]
 }

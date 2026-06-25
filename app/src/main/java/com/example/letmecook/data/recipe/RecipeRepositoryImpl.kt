@@ -1,5 +1,6 @@
 package com.example.letmecook.data.recipe
 
+import com.example.letmecook.data.review.Review
 import com.example.letmecook.domain.RecipeRepository
 import io.paperdb.Paper
 import kotlinx.coroutines.flow.Flow
@@ -20,11 +21,17 @@ class RecipeRepositoryImpl : RecipeRepository {
         return keys.mapNotNull { key -> recipeBook.read<Recipe>(key) }
     }
 
+    override fun getRecipeFlow(recipeId: String): Flow<Recipe?> {
+        return recipes.map { list ->
+            list.find { it.id == recipeId }
+        }
+    }
+
     override fun getAllRecipes(): Flow<List<Recipe>> {
         return recipes
     }
 
-    override fun getRecipesByOwner(ownerId: String): Flow<List<Recipe>> {
+    override fun getRecipesByOwner(ownerId: String?): Flow<List<Recipe>> {
         return recipes.map { list ->
             list.filter { it.author.userId == ownerId }
         }
@@ -56,6 +63,18 @@ class RecipeRepositoryImpl : RecipeRepository {
             currentList.filterNot { recipe ->
                 recipe.id == recipeId
             }
+        }
+    }
+
+    override suspend fun addReviewToRecipe(review: Review) {
+        val recipe = getRecipeById(review.recipeId)
+        recipe?.let {
+            val updated = it.copy(
+                numReviews = it.numReviews + 1,
+                numStars = it.numStars + review.rating,
+                lastReviews = (listOf(review) + it.lastReviews).take(5)
+            )
+            updateRecipe(updated)
         }
     }
 }

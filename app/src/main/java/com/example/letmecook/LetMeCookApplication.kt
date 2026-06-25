@@ -1,6 +1,7 @@
 package com.example.letmecook
 
 import android.app.Application
+import android.util.Log
 import com.example.letmecook.data.SeedData
 import com.google.gson.Gson
 import io.paperdb.Paper
@@ -32,6 +33,26 @@ class LetMeCookApplication : Application() {
                     ingredientBook.write(ingredient.id, ingredient)
                 }
 
+                val cultureBook = Paper.book("cultures")
+                seedData.cultures.forEach { culture ->
+                    cultureBook.write(culture.id, culture)
+                }
+
+                val typeBook = Paper.book("types")
+                seedData.types.forEach { type ->
+                    typeBook.write(type.id, type)
+                }
+
+                val dietaryRestrictionBook = Paper.book("dietaryRestrictions")
+                seedData.dietaryRestrictions.forEach { dietaryRestriction ->
+                    dietaryRestrictionBook.write(dietaryRestriction.id, dietaryRestriction)
+                }
+
+                val storingOptionBook = Paper.book("storingOptions")
+                seedData.storingOptions.forEach { storingOption ->
+                    storingOptionBook.write(storingOption.id, storingOption)
+                }
+
                 val recipeBook = Paper.book("recipes")
                 seedData.recipes.forEach { recipe ->
                     recipeBook.write(recipe.id, recipe)
@@ -48,8 +69,9 @@ class LetMeCookApplication : Application() {
                 }
 
                 prefs.edit { putBoolean("is_first_run", false) }
+                Log.d("LetMeCookApplication", "Database seeded successfully")
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.e("LetMeCookApplication", "Error seeding database", e)
             }
         }
     }
