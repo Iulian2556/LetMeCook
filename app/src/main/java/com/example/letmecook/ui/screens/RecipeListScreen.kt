@@ -1,0 +1,326 @@
+package com.example.letmecook.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.letmecook.data.ActiveFilter
+import com.example.letmecook.data.SortOrder
+import com.example.letmecook.data.recipe.Recipe
+import com.example.letmecook.data.toTimeLabel
+import com.example.letmecook.ui.filterComponents.CustomizableSearchBar
+import com.example.letmecook.ui.filterComponents.FilterChipGroup
+import com.example.letmecook.ui.filterComponents.OptionPicker
+import com.example.letmecook.ui.recipeComponents.RecipeCard
+import com.example.letmecook.viewmodel.RecipeListVM
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RecipeListScreen(
+    viewModel: RecipeListVM,
+    onRecipeClick: (Recipe) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val recipes by viewModel.recipes.collectAsState()
+    val selectedRecipe by viewModel.selectedRecipe.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+
+    val query by viewModel.searchQuery.collectAsStateWithLifecycle()
+
+    val filterState by viewModel.filterState.collectAsState()
+    val sortOrder by viewModel.sortOrder.collectAsState()
+
+    var showFilterScreen by remember { mutableStateOf(false) }
+
+    if (showFilterScreen) {
+        FilterScreen(
+            viewModel = viewModel,
+            onClose = { showFilterScreen = false },
+            onShowResults = { showFilterScreen = false }
+        )
+    } else {
+        Box(modifier = modifier.fillMaxSize()) {
+            when {
+                isLoading -> {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                }
+
+                else -> {
+                    // Track expanded state of search bar
+                    var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
+                    val activeFilters = remember(filterState) { filterState.toActiveFiltersList() }
+
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            CustomizableSearchBar(
+                                query = query,
+                                onQueryChange = { viewModel.updateSearchQuery(it) },
+                                searchResults = recipes.map { it.title }
+                                    .sortedWith(compareBy<String> {
+                                        !it.startsWith(query, ignoreCase = true)
+                                    }.thenBy { it }).take(5),
+                                onResultClick = { clickedTitle ->
+                                    viewModel.updateSearchQuery(clickedTitle)
+                                    isSearchExpanded = false
+                                },
+                                expanded = isSearchExpanded,
+                                onExpandedChange = { isSearchExpanded = it },
+                                modifier = Modifier.weight(1f),
+                                onSearch = { isSearchExpanded = false },
+                                leadingIcon = {
+                                    if (isSearchExpanded) {
+                                        IconButton(onClick = { isSearchExpanded = false }) {
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                                contentDescription = "Back"
+                                            )
+                                        }
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Default.Search,
+                                            contentDescription = "Search"
+                                        )
+                                    }
+                                },
+                                trailingIcon = {
+                                    if (query.isNotEmpty()) {
+                                        IconButton(
+                                            onClick = {
+                                                viewModel.updateSearchQuery("")
+                                                isSearchExpanded = false
+                                            }
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Close,
+                                                contentDescription = "Clear search"
+                                            )
+                                        }
+                                    }
+                                }
+                            )
+
+                            if (!isSearchExpanded) {
+                                IconButton(onClick = { showFilterScreen = true }) {
+                                    Icon(
+                                        imageVector = Icons.Default.Tune,
+                                        contentDescription = "Filters",
+                                        modifier = Modifier.size(28.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        if (activeFilters.isNotEmpty()) {
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                FilterChipGroup(
+                                    items = activeFilters,
+                                    onRemove = { filter ->
+                                        when (filter) {
+                                            is ActiveFilter.Time -> viewModel.onFilterChange(
+                                                ActiveFilter.ResetTime
+                                            )
+
+                                            is ActiveFilter.Servings -> viewModel.onFilterChange(
+                                                ActiveFilter.ResetServings
+                                            )
+
+                                            else -> viewModel.onFilterChange(filter)
+                                        }
+                                    },
+                                    itemContent = { filter ->
+                                        when (filter) {
+                                            is ActiveFilter.Stars -> {
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    Text(
+                                                        filter.count.toString(),
+                                                        style = MaterialTheme.typography.labelMedium
+                                                    )
+                                                    Icon(
+                                                        imageVector = Icons.Default.Star,
+                                                        contentDescription = null,
+                                                        tint = Color(0xFFFFB800),
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                }
+                                            }
+
+                                            is ActiveFilter.Cost -> {
+                                                Text(
+                                                    filter.value.uiLabel,
+                                                    style = MaterialTheme.typography.labelMedium
+                                                )
+                                            }
+
+                                            is ActiveFilter.Culture -> {
+                                                Text(
+                                                    filter.culture,
+                                                    style = MaterialTheme.typography.labelMedium
+                                                )
+                                            }
+
+                                            is ActiveFilter.Dietary -> {
+                                                Text(
+                                                    filter.diet,
+                                                    style = MaterialTheme.typography.labelMedium
+                                                )
+                                            }
+
+                                            is ActiveFilter.Difficulty -> {
+                                                Text(
+                                                    filter.level.uiLabel,
+                                                    style = MaterialTheme.typography.labelMedium
+                                                )
+                                            }
+
+                                            is ActiveFilter.Servings -> {
+                                                Text(
+                                                    filter.servings.toString(),
+                                                    style = MaterialTheme.typography.labelMedium
+                                                )
+                                            }
+
+                                            is ActiveFilter.Storing -> {
+                                                Text(
+                                                    filter.storingOpt.uiLabel,
+                                                    style = MaterialTheme.typography.labelMedium
+                                                )
+                                            }
+
+                                            is ActiveFilter.Time -> {
+                                                val startText = filter.range.start.toTimeLabel()
+                                                val endText =
+                                                    filter.range.endInclusive.toTimeLabel()
+
+                                                Text(
+                                                    text = "$startText - $endText",
+                                                    style = MaterialTheme.typography.labelMedium
+                                                )
+                                            }
+
+                                            is ActiveFilter.ToggleAllergies -> {
+                                                Text(
+                                                    filter.allergy,
+                                                    style = MaterialTheme.typography.labelMedium
+                                                )
+                                            }
+
+                                            is ActiveFilter.ToggleIngredients -> {
+                                                Text(
+                                                    filter.ingredient,
+                                                    style = MaterialTheme.typography.labelMedium
+                                                )
+                                            }
+
+                                            is ActiveFilter.Type -> {
+                                                Text(
+                                                    filter.type,
+                                                    style = MaterialTheme.typography.labelMedium
+                                                )
+                                            }
+
+                                            else -> {}
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f)
+                                )
+
+                                TextButton(
+                                    onClick = { viewModel.onFilterChange(ActiveFilter.ClearAll) }
+                                ) {
+                                    Text(
+                                        text = "Clear",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }
+                        }
+
+                        // Order by Dropdown
+                        OptionPicker(
+                            label = "Order by: ",
+                            selectedItem = sortOrder,
+                            options = SortOrder.entries,
+                            itemLabel = { it.uiLabel },
+                            onItemSelected = { viewModel.updateSortOrder(it) }
+                        )
+
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(2),
+                            contentPadding = PaddingValues(vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(
+                                items = recipes,
+                                key = { it.id }
+                            ) { recipe ->
+                                RecipeCard(
+                                    recipe = recipe,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .animateItem()
+                                        .padding(bottom = 4.dp),
+                                    compact = true,
+                                    onClick = { onRecipeClick(recipe) }
+                                )
+                            }
+
+                            item {
+                                Spacer(modifier = Modifier.height(16.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

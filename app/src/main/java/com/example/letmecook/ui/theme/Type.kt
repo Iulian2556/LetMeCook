@@ -80,7 +80,7 @@ val Typography = Typography(
         lineHeight = 36.sp,
         letterSpacing = 0.sp
     ),
-    // Used for Cardsards
+    // Used for Cards
     titleSmall = TextStyle(
         fontFamily = Montserrat,
         fontWeight = FontWeight.SemiBold,

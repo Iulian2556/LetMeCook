@@ -7,6 +7,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
@@ -15,7 +16,8 @@ private val DarkColorScheme = darkColorScheme(
     secondary = White, // Primary Text Color
     tertiary = LightGrey, // Secondary Text Color
     primaryContainer = DarkCardColor, // Card color
-    secondaryContainer = SecondaryDarkGrey // Card Background color
+    secondaryContainer = SecondaryDarkGrey, // Card Background color
+    tertiaryContainer = Color(0xFFE0E0E0)
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -24,7 +26,8 @@ private val LightColorScheme = lightColorScheme(
     secondary = Black, // Primary Text Color
     tertiary = DarkWhite, // Secondary Text Color
     primaryContainer = WhiteCardColor, // Card color
-    secondaryContainer = SecondaryWhite // Card Background color
+    secondaryContainer = SecondaryWhite, // Card Background color
+    tertiaryContainer = Color(0xFFE0E0E0)
 )
 
 @Composable

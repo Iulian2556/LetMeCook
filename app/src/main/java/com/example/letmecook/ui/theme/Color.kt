@@ -18,4 +18,17 @@ val RedPrimary = Color(0xFFFF6B6B)
 val LightGrey = Color(0xFF8F8F8F)
 val DarkWhite = Color(0xFF4D4D4D)
 val StarYellow = Color(0xFFFFC107)
+val StarGrey = Color(0xFFCCCCCC)
+
+/**
+ * TipCard colors
+ */
 val TipCardBackground = Color(0xFFD7D89C)
+
+/**
+ * SnackBar colors
+ */
+val InfoColor = Color(0xFF484848)
+val SuccessColor = Color(0xFF00B409)
+val WarningColor = Color(0xFFDEC000)
+val ErrorColor = Color(0xFFD20000)
